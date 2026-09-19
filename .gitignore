@@ -1,0 +1,41 @@
+# Build output
+bin/
+obj/
+artifacts/
+*.user
+*.suo
+.vs/
+.idea/
+
+# Runtime state. Anchored to the repository root: an unanchored pattern such as
+# "secrets/" also matches the C# namespace folder src/BuildPort.Core/Secrets/
+# on case-insensitive checkouts, and silently hides source files from git.
+/secrets/
+/tools/cache/
+.env
+.env.*
+
+# Credentials and vendor session state, by exact name rather than by extension,
+# so that test fixtures with the same extensions stay tracked.
+config.vdf
+build.ini
+buildtool.ini
+GameCenterUploader.ini
+gupupd.ini
+secrets.json
+*.settings.json
+upload_build_gui.settings.json
+
+# Logs, except fixtures captured from vendor tools for tests to parse.
+*.log
+!tests/**/fixtures/**
+
+# Vendor binaries are downloaded or user-supplied, never committed.
+steamcmd.exe
+buildtool.exe
+bstool.exe
+
+# OS
+desktop.ini
+.DS_Store
+Thumbs.db

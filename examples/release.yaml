@@ -1,0 +1,99 @@
+# BuildPort release manifest - the single source of truth for "what version, what artifact,
+# where does it go". Commit this file to your repository. It must never contain a secret value:
+# every credential is a pointer, either "keystore:<key>" (read from the local OS keystore) or
+# "env:<VAR>" (read from an environment variable, e.g. set by your CI runner).
+
+# Version stamped into every target's description/path templates via {version}. Always quote it -
+# an unquoted "1.10" would be parsed as the number 1.1 and silently lose the trailing zero.
+version: "0.9.10"
+
+# Shown to players/store pages and usable as {game} in templates. Characters invalid in a Windows
+# file name (":" here) are fine in this field - TemplateRenderer.SanitizeFileName strips them only
+# where a rendered value becomes a file name, not everywhere {game} is used.
+game: "Skyline Rally: Redux"
+
+# Build/changelist description template, rendered per target with {version}/{game}/{target}/{date}.
+description: "Automated build {version} of {game}, packaged {date}."
+
+# Named build outputs. A target references one of these by name via its own "artifact:" key.
+artifacts:
+  # A "directory" artifact is handed to the platform tool as-is (e.g. Steam's own uploader reads
+  # the folder directly) - no path may reference it with "from".
+  # Note that each store gets its OWN build folder. Platform SDKs are not interchangeable:
+  # a VK Play build links a different SDK than a Steam build, so one folder cannot serve both.
+  windows_build:
+    type: directory
+    path: "build/windows" # relative to the directory BuildPort is run from
+
+  vk_build:
+    type: directory
+    path: "build/windows-vk"
+
+  # A "zip" artifact is produced by BuildPort from another artifact. "from" is required and must
+  # name an existing directory/file artifact - zipping a zip is not supported. "path" is never set
+  # for a zip: the output path is decided by BuildPort, only the file name is configurable.
+  windows_zip:
+    type: zip
+    from: windows_build
+    file_name_template: "{game}_{version}.zip"
+
+# Pre-upload checks that run before any target publishes. Catching a bad build here is cheaper
+# than catching it after it reached a store.
+validation:
+  # Built-in Unity build sanity checks (correct folder layout, no leftover Editor-only files, ...).
+  # On by default; set to false only for a non-Unity build.
+  unity_defaults: true
+
+  rules:
+    # Applies to every artifact when "artifact:" is omitted.
+    - forbidden:
+        - "**/*.pdb" # debug symbols should never ship to players
+
+    # Pins a vendor SDK file to a known build. Steam's SDK ships a Debug and a Release
+    # steam_api64.dll that look alike; shipping the wrong one is silent breakage at runtime.
+    - artifact: windows_build
+      required:
+        - "*.exe"
+      file_hash:
+        path: "steam_api64.dll"
+        sha256:
+          # Replace with the SHA-256 of the exact steam_api64.dll your project ships.
+          - "000000000000000000000000000000000000000000000000000000000000AAAA"
+
+# Publishing destinations. "type" selects the implementation; "name" disambiguates two targets of
+# the same type (defaults to "type" when omitted, so give every repeated type an explicit name).
+# Everything besides type/name/artifact is target-specific and lands in TargetDefinition.Settings.
+targets:
+  # Steam takes the build FOLDER: steamcmd reads it directly and uploads a depot from it.
+  # app_id and depot_id are public information, so they are plain values, not secret pointers.
+  - type: steam
+    name: steam-playtest
+    artifact: windows_build
+    app_id: "480"
+    depot_id: "481"
+    branch: "playtest"
+    credentials:
+      username: "keystore:buildport/steam/username"
+      password: "keystore:buildport/steam/password"
+
+  # VK Play also takes a folder, and its own one - see the artifacts note above.
+  - type: vk
+    artifact: vk_build
+    token: "env:BUILDPORT_VK_TOKEN"
+    assembly_dir: "build/vk-assembly"
+
+  # The cloud and server targets take a single FILE, so they reference the zip. It is packed
+  # once and reused by both: a multi-gigabyte build is not compressed twice.
+  - type: yandex-disk
+    artifact: windows_zip
+    token: "env:BUILDPORT_YANDEX_TOKEN"
+    remote_path: "/BuildPort/{game}/{version}"
+    publish: true # create a public direct link and put it in the release report
+
+  - type: sftp
+    artifact: windows_zip
+    host: "build-drop.example.com"
+    port: 22
+    username: "env:BUILDPORT_SFTP_USER"
+    private_key: "keystore:buildport/sftp/deploy-key"
+    remote_dir: "/releases/{game}"
