@@ -16,6 +16,7 @@ public sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var settings = Task.Run(() => GuiSettingsStore.LoadAsync(CancellationToken.None)).GetAwaiter().GetResult();
+            UiText.Language = settings.Language;
             var window = new MainWindow();
             window.AttachViewModel(settings);
             desktop.MainWindow = window;

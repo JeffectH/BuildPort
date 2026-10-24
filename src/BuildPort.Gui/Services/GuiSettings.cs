@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace BuildPort.Gui.Services;
 
 /// <summary>
@@ -9,6 +11,9 @@ public sealed record GuiSettings
     public double WindowWidth { get; init; } = 1100;
 
     public double WindowHeight { get; init; } = 760;
+
+    [JsonConverter(typeof(JsonStringEnumConverter<UiLanguage>))]
+    public UiLanguage Language { get; init; } = UiLanguage.English;
 
     public string Version { get; init; } = string.Empty;
 

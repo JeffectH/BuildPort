@@ -1,119 +1,164 @@
 namespace BuildPort.Gui;
 
+public enum UiLanguage
+{
+    English,
+    Russian,
+}
+
+/// <summary>
+/// Every string the GUI shows, in English and Russian. <see cref="Language"/> is set once at startup
+/// from the saved settings; a change in the settings tab takes effect on the next launch.
+/// </summary>
 public static class UiText
 {
-    public const string AppTitle = "BuildPort";
+    public static UiLanguage Language { get; set; } = UiLanguage.English;
 
-    public const string VersionLabel = "Версия:";
-    public const string DescriptionLabel = "Описание:";
-    public const string DescriptionHint = "Общее для всех площадок. {version} и {game} подставятся сами";
-    public const string FinalDescriptionLabel = "Уйдёт:";
-    public const string DescriptionInvalid = "Ошибка в описании:";
-    public const string UploadAllButton = "Всё сразу";
-    public const string CancelAllButton = "Отменить всё";
-    public const string IncludeInAll = "Включить в «Всё сразу»";
+    private static string T(string en, string ru) => Language == UiLanguage.Russian ? ru : en;
 
-    public const string BuildFolderLabel = "Папка билда:";
-    public const string BrowseButton = "Обзор…";
-    public const string CreateButton = "Создать";
-    public const string FolderCreated = "Создана папка:";
-    public const string FolderAlreadyExists = "Папка уже существует:";
-    public const string FolderCreateFailed = "Не удалось создать папку.";
-    public const string ToolsTabTitle = "ИНСТРУМЕНТЫ";
-    public const string ToolsIntro =
-        "Программы площадок, которыми BuildPort загружает билды. Укажите путь к готовой или нажмите «Установить» и выберите папку: программа скачается в её подпапку, а путь подставится сам.";
-    public const string InstallButton = "Установить";
-    public const string ToolFound = "найден";
-    public const string ToolNotFound = "не найден";
-    public const string ToolDownloading = "Скачиваю и распаковываю…";
-    public const string ToolInstalled = "Установлено в";
-    public const string ToolSteamCmd = "steamcmd (Steam)";
-    public const string ToolBsTool = "bstool (VK Play)";
-    public const string ToolBuildTool = "buildtool (RTGames)";
-    public const string ToolSourceLabel = "Источник:";
-    public static string ToolPathRequired(string toolLabel) => $"Не указан путь к инструменту «{toolLabel}». Задайте его на вкладке «Инструменты».";
-    public const string SteamCmdDownloading = "steamcmd не найден, скачиваю с сайта Valve…";
+    public static string AppTitle => "BuildPort";
 
-    public const string SteamAppLabel = "Приложение:";
-    public const string SteamPlatformLabel = "Платформа:";
-    public const string SteamAppIdLabel = "App ID:";
-    public const string SteamDepotIdLabel = "Depot ID:";
-    public const string SteamBranchLabel = "Ветка (SetLive):";
-    public const string NoBranchChoice = "(не публиковать)";
-    public const string BranchWord = "ветка";
-    public const string NewBranchHint = "новая ветка";
-    public const string AddBranchButton = "Добавить";
-    public const string RemoveBranchButton = "Удалить";
-    public const string BranchInvalid = "Имя ветки не должно содержать пробелов и кавычек.";
-    public const string SteamUsernameLabel = "Логин Steam:";
-    public const string SteamPasswordLabel = "Пароль Steam:";
+    public static string VersionLabel => T("Version:", "Версия:");
+    public static string DescriptionLabel => T("Description:", "Описание:");
+    public static string DescriptionHint => T(
+        "Shared by every platform. {version} and {game} are filled in automatically",
+        "Общее для всех площадок. {version} и {game} подставятся сами");
+    public static string FinalDescriptionLabel => T("Will send:", "Уйдёт:");
+    public static string DescriptionInvalid => T("Description error:", "Ошибка в описании:");
+    public static string UploadAllButton => T("Upload all", "Всё сразу");
+    public static string CancelAllButton => T("Cancel all", "Отменить всё");
+    public static string IncludeInAll => T("Include in “Upload all”", "Включить в «Всё сразу»");
 
-    public const string VkAssemblyLabel = "Папка Assembly:";
-    public const string VkTokenLabel = "Токен VK Play:";
-    public const string VkTokenWarning =
-        "bstool принимает токен в командной строке: его видно в списке процессов, а сам bstool пишет команду в свой main.log.";
+    public static string BuildFolderLabel => T("Build folder:", "Папка билда:");
+    public static string BrowseButton => T("Browse…", "Обзор…");
+    public static string CreateButton => T("Create", "Создать");
+    public static string FolderCreated => T("Folder created:", "Создана папка:");
+    public static string FolderAlreadyExists => T("Folder already exists:", "Папка уже существует:");
+    public static string FolderCreateFailed => T("Could not create the folder.", "Не удалось создать папку.");
+    public static string ToolsTabTitle => T("TOOLS", "ИНСТРУМЕНТЫ");
+    public static string ToolsIntro => T(
+        "The platform programs BuildPort uploads builds with. Enter the path to an existing one, or press “Install” and pick a folder: the program is downloaded into a subfolder and the path is filled in for you.",
+        "Программы площадок, которыми BuildPort загружает билды. Укажите путь к готовой или нажмите «Установить» и выберите папку: программа скачается в её подпапку, а путь подставится сам.");
+    public static string InstallButton => T("Install", "Установить");
+    public static string ToolFound => T("found", "найден");
+    public static string ToolNotFound => T("not found", "не найден");
+    public static string ToolDownloading => T("Downloading and unpacking…", "Скачиваю и распаковываю…");
+    public static string ToolInstalled => T("Installed to", "Установлено в");
+    public static string ToolSteamCmd => "steamcmd (Steam)";
+    public static string ToolBsTool => "bstool (VK Play)";
+    public static string ToolBuildTool => "buildtool (RTGames)";
+    public static string ToolSourceLabel => T("Source:", "Источник:");
+    public static string ToolPathRequired(string toolLabel) => T(
+        $"No path set for “{toolLabel}”. Set it on the “Tools” tab.",
+        $"Не указан путь к инструменту «{toolLabel}». Задайте его на вкладке «Инструменты».");
+    public static string SteamCmdDownloading => T(
+        "steamcmd not found, downloading it from Valve…",
+        "steamcmd не найден, скачиваю с сайта Valve…");
 
-    public const string RtArtifactsLabel = "Папка артефактов:";
-    public const string RtArtifactsHint = "Вне папки билда. Пусто — папка BuildPort";
-    public const string RtTokenLabel = "Токен RTGames:";
+    public static string SteamAppLabel => T("App:", "Приложение:");
+    public static string SteamPlatformLabel => T("Platform:", "Платформа:");
+    public static string SteamAppIdLabel => "App ID:";
+    public static string SteamDepotIdLabel => "Depot ID:";
+    public static string SteamBranchLabel => T("Branch (SetLive):", "Ветка (SetLive):");
+    public static string NoBranchChoice => T("(do not set live)", "(не публиковать)");
+    public static string BranchWord => T("branch", "ветка");
+    public static string NewBranchHint => T("new branch", "новая ветка");
+    public static string AddBranchButton => T("Add", "Добавить");
+    public static string RemoveBranchButton => T("Remove", "Удалить");
+    public static string BranchInvalid => T(
+        "A branch name must not contain spaces or quotes.",
+        "Имя ветки не должно содержать пробелов и кавычек.");
+    public static string SteamUsernameLabel => T("Steam login:", "Логин Steam:");
+    public static string SteamPasswordLabel => T("Steam password:", "Пароль Steam:");
 
-    public const string RememberSecret = "Запомнить";
-    public const string SecretHint = "Пусто — взять сохранённое значение";
-    public const string SecretHintShort = "или сохранённый";
+    public static string VkAssemblyLabel => T("Assembly folder:", "Папка Assembly:");
+    public static string VkTokenLabel => T("VK Play token:", "Токен VK Play:");
+    public static string VkTokenWarning => T(
+        "bstool takes the token on the command line: it is visible in the process list, and bstool itself writes the command to its main.log.",
+        "bstool принимает токен в командной строке: его видно в списке процессов, а сам bstool пишет команду в свой main.log.");
 
-    public const string ValidateButton = "Проверить";
-    public const string UploadButton = "Загрузить";
-    public const string CancelButton = "Отмена";
+    public static string RtArtifactsLabel => T("Artifacts folder:", "Папка артефактов:");
+    public static string RtArtifactsHint => T(
+        "Outside the build folder. Empty means the BuildPort folder",
+        "Вне папки билда. Пусто — папка BuildPort");
+    public static string RtTokenLabel => T("RTGames token:", "Токен RTGames:");
 
-    public const string StatusWaiting = "Ожидает";
-    public const string StatusChecking = "Проверка…";
-    public const string StatusReady = "Готов к загрузке";
-    public const string StatusPreflightFailed = "Ошибка проверки";
-    public const string StatusUploading = "Загрузка…";
-    public const string StatusSucceeded = "Успешно";
-    public const string StatusFailed = "Ошибка";
-    public const string StatusSkipped = "Пропущен";
+    public static string RememberSecret => T("Remember", "Запомнить");
+    public static string SecretHint => T("Empty uses the saved value", "Пусто — взять сохранённое значение");
+    public static string SecretHintShort => T("or the saved one", "или сохранённый");
 
-    public const string CopyLinkButton = "Копировать";
-    public const string DismissRunButton = "✕";
+    public static string ValidateButton => T("Check", "Проверить");
+    public static string UploadButton => T("Upload", "Загрузить");
+    public static string CancelButton => T("Cancel", "Отмена");
 
-    public const string ConfirmPublishTitle = "Подтвердите загрузку";
-    public const string ConfirmPublishIrreversibleNotice =
-        "Отменить загрузку в магазин нельзя. Залитый в Steam билд не отзывается.";
-    public const string ConfirmPublishListHeader = "Билд уедет в следующие площадки:";
-    public const string ConfirmButton = "Загрузить";
-    public const string CancelDialogButton = "Отмена";
+    public static string StatusWaiting => T("Waiting", "Ожидает");
+    public static string StatusChecking => T("Checking…", "Проверка…");
+    public static string StatusReady => T("Ready to upload", "Готов к загрузке");
+    public static string StatusPreflightFailed => T("Check failed", "Ошибка проверки");
+    public static string StatusUploading => T("Uploading…", "Загрузка…");
+    public static string StatusSucceeded => T("Succeeded", "Успешно");
+    public static string StatusFailed => T("Failed", "Ошибка");
+    public static string StatusSkipped => T("Skipped", "Пропущен");
 
-    public const string ResultTabSucceeded = "Загрузка завершена успешно.";
-    public const string ResultTabFailed = "Загрузка не удалась. Подробности в журнале.";
-    public const string ResultBlockedByPreflight = "Загрузка заблокирована проверкой. Ничего не загружено.";
-    public const string ValidationSucceeded = "Проверка прошла успешно.";
-    public const string ValidationFailed = "Проверка обнаружила проблемы.";
-    public const string OperationCancelled = "Операция отменена.";
+    public static string CopyLinkButton => T("Copy", "Копировать");
+    public static string DismissRunButton => "✕";
 
-    public const string VersionRequired = "Укажите версию в поле «Версия» вверху окна.";
-    public const string BuildFolderRequired = "Укажите папку билда.";
-    public const string SteamUsernameRequired = "Укажите логин Steam.";
-    public const string SteamIdsRequired = "Укажите App ID и Depot ID.";
-    public const string VkAssemblyRequired = "Укажите папку Assembly (в ней лежит build.ini).";
-    public const string NoKeystoreAvailable =
-        "В этой системе нет хранилища секретов: значение использовано только для этой загрузки и не сохранено.";
+    public static string ConfirmPublishTitle => T("Confirm upload", "Подтвердите загрузку");
+    public static string ConfirmPublishIrreversibleNotice => T(
+        "A store upload cannot be undone. A build uploaded to Steam cannot be withdrawn.",
+        "Отменить загрузку в магазин нельзя. Залитый в Steam билд не отзывается.");
+    public static string ConfirmPublishListHeader => T(
+        "The build will go to these platforms:",
+        "Билд уедет в следующие площадки:");
+    public static string ConfirmButton => T("Upload", "Загрузить");
+    public static string CancelDialogButton => T("Cancel", "Отмена");
 
-    public const string LogCopyButton = "Копировать лог";
-    public const string LogClearButton = "Очистить";
+    public static string ResultTabSucceeded => T("Upload completed successfully.", "Загрузка завершена успешно.");
+    public static string ResultTabFailed => T("Upload failed. See the log for details.", "Загрузка не удалась. Подробности в журнале.");
+    public static string ResultBlockedByPreflight => T(
+        "Upload blocked by the check. Nothing was uploaded.",
+        "Загрузка заблокирована проверкой. Ничего не загружено.");
+    public static string ValidationSucceeded => T("Check passed.", "Проверка прошла успешно.");
+    public static string ValidationFailed => T("Check found problems.", "Проверка обнаружила проблемы.");
+    public static string OperationCancelled => T("Operation cancelled.", "Операция отменена.");
 
-    public const string PromptOk = "ОК";
-    public const string PromptCancel = "Отмена";
+    public static string VersionRequired => T(
+        "Enter the version in the “Version” field at the top of the window.",
+        "Укажите версию в поле «Версия» вверху окна.");
+    public static string BuildFolderRequired => T("Specify the build folder.", "Укажите папку билда.");
+    public static string SteamUsernameRequired => T("Enter the Steam login.", "Укажите логин Steam.");
+    public static string SteamIdsRequired => T("Enter the App ID and Depot ID.", "Укажите App ID и Depot ID.");
+    public static string VkAssemblyRequired => T(
+        "Specify the Assembly folder (the one containing build.ini).",
+        "Укажите папку Assembly (в ней лежит build.ini).");
+    public static string NoKeystoreAvailable => T(
+        "This system has no secret store: the value was used for this upload only and was not saved.",
+        "В этой системе нет хранилища секретов: значение использовано только для этой загрузки и не сохранено.");
 
-    public const string UnhandledErrorTitle = "Непредвиденная ошибка";
+    public static string LogCopyButton => T("Copy log", "Копировать лог");
+    public static string LogClearButton => T("Clear", "Очистить");
 
-    public const string AppSubtitle = "Публикация сборки в Steam, VK Play и «Игры Ростелеком»";
-    public const string ToolsAllFound = "Инструменты найдены";
-    public const string ToolsSomeMissing = "Не все инструменты найдены";
-    public const string DismissErrorButton = "Скрыть";
-    public const string ClosingWhileBusyTitle = "Операция выполняется";
-    public const string ClosingWhileBusyMessage =
-        "Сейчас выполняется загрузка. Прервать её и закрыть окно?";
-    public const string YesButton = "Да";
-    public const string NoButton = "Нет";
+    public static string PromptOk => T("OK", "ОК");
+    public static string PromptCancel => T("Cancel", "Отмена");
+
+    public static string UnhandledErrorTitle => T("Unexpected error", "Непредвиденная ошибка");
+
+    public static string AppSubtitle => T(
+        "Publish a build to Steam, VK Play and RTGames",
+        "Публикация сборки в Steam, VK Play и «Игры Ростелеком»");
+    public static string ToolsAllFound => T("All tools found", "Инструменты найдены");
+    public static string ToolsSomeMissing => T("Some tools are missing", "Не все инструменты найдены");
+    public static string DismissErrorButton => T("Dismiss", "Скрыть");
+    public static string ClosingWhileBusyTitle => T("Operation in progress", "Операция выполняется");
+    public static string ClosingWhileBusyMessage => T(
+        "An upload is in progress. Abort it and close the window?",
+        "Сейчас выполняется загрузка. Прервать её и закрыть окно?");
+    public static string YesButton => T("Yes", "Да");
+    public static string NoButton => T("No", "Нет");
+
+    public static string SettingsTabTitle => T("SETTINGS", "НАСТРОЙКИ");
+    public static string LanguageLabel => T("Interface language:", "Язык интерфейса:");
+    public static string LanguageRestartNotice => T(
+        "The new language applies after BuildPort is restarted.",
+        "Новый язык применится после перезапуска BuildPort.");
 }

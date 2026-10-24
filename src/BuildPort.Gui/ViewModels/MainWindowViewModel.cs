@@ -24,6 +24,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
         _game = settings.Game;
         _version = settings.Version;
         _description = settings.Description;
+        _language = settings.Language;
 
         var prompt = new GuiUserPrompt(showUserPrompt);
         Tools = new ToolsTabViewModel(settings.Tools, dialogs, toolInstaller);
@@ -74,6 +75,41 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
             : $"{UiText.DescriptionInvalid} {text}";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsEnglish), nameof(IsRussian), nameof(IsRestartNeeded))]
+    private UiLanguage _language;
+
+    /// <summary>
+    /// Backs one of the two language toggles. Clicking the toggle that is already on would turn it off;
+    /// that is refused and re-announced so the toggle stays on.
+    /// </summary>
+    public bool IsEnglish
+    {
+        get => Language == UiLanguage.English;
+        set => PickLanguage(UiLanguage.English, value);
+    }
+
+    public bool IsRussian
+    {
+        get => Language == UiLanguage.Russian;
+        set => PickLanguage(UiLanguage.Russian, value);
+    }
+
+    /// <summary>The window was built in <see cref="UiText.Language"/>; a different pick waits for the next launch.</summary>
+    public bool IsRestartNeeded => Language != UiText.Language;
+
+    private void PickLanguage(UiLanguage language, bool isChecked)
+    {
+        if (isChecked)
+        {
+            Language = language;
+        }
+        else
+        {
+            OnPropertyChanged(language == UiLanguage.English ? nameof(IsEnglish) : nameof(IsRussian));
+        }
+    }
+
+    [ObservableProperty]
     private string _unhandledErrorMessage = string.Empty;
 
     public bool HasUnhandledError => !string.IsNullOrEmpty(UnhandledErrorMessage);
@@ -109,6 +145,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
     {
         WindowWidth = windowWidth,
         WindowHeight = windowHeight,
+        Language = Language,
         Version = Version,
         Description = Description,
         Game = _game,

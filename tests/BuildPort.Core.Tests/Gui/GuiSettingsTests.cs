@@ -1,4 +1,5 @@
 using System.Text.Json;
+using BuildPort.Gui;
 using BuildPort.Gui.Services;
 using Xunit;
 
@@ -34,4 +35,19 @@ public sealed class GuiSettingsTests
         Assert.Equal("0.8.26", restored!.Version);
         Assert.Equal(@"C:\a", restored.Vk.AssemblyFolder);
     }
+
+    [Fact]
+    public void Language_DefaultsToEnglishAndRoundTripsAsName()
+    {
+        Assert.Equal(UiLanguage.English, new GuiSettings().Language);
+
+        var json = JsonSerializer.Serialize(new GuiSettings { Language = UiLanguage.Russian });
+
+        Assert.Contains("\"Language\":\"Russian\"", json);
+        Assert.Equal(UiLanguage.Russian, JsonSerializer.Deserialize<GuiSettings>(json)!.Language);
+    }
+
+    [Fact]
+    public void Language_MissingFromOldSettings_IsEnglish()
+        => Assert.Equal(UiLanguage.English, JsonSerializer.Deserialize<GuiSettings>("{\"Version\":\"1.0\"}")!.Language);
 }
