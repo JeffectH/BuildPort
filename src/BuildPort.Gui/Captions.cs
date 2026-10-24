@@ -4,9 +4,8 @@ namespace BuildPort.Gui;
 public static class Caps
 {
     public static string Version => Up(UiText.VersionLabel);
+    public static string Game => Up(UiText.GameLabel);
     public static string Description => Up(UiText.DescriptionLabel);
-    public static string App => Up(UiText.SteamAppLabel);
-    public static string Platform => Up(UiText.SteamPlatformLabel);
     public static string SteamLogin => Up(UiText.SteamUsernameLabel);
     public static string SteamPassword => Up(UiText.SteamPasswordLabel);
     public static string AppId => Up(UiText.SteamAppIdLabel);

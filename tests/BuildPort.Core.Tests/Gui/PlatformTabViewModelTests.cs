@@ -162,21 +162,32 @@ public sealed class PlatformTabViewModelTests
     }
 
     [Fact]
-    public void SteamTab_ChangingVariant_PrefillsIds_ButSavedIdsSurviveStartup()
+    public void SteamTab_StartsWithoutIds_AndSavedIdsSurviveStartup()
     {
+        var fresh = CreateMain(new GuiSettings()).Steam;
+        Assert.Equal(string.Empty, fresh.AppId);
+        Assert.Equal(string.Empty, fresh.DepotId);
+
         var saved = new GuiSettings
         {
-            Steam = new SteamTabSettings { App = "Playtest", Platform = "PC", AppId = "111", DepotId = "222" },
+            Steam = new SteamTabSettings { AppId = "111", DepotId = "222" },
         };
         var tab = CreateMain(saved).Steam;
 
         Assert.Equal("111", tab.AppId);
         Assert.Equal("222", tab.DepotId);
+    }
 
-        tab.App = "Demo";
+    [Fact]
+    public void Game_StartsEmpty_FillsTheDescription_AndIsSaved()
+    {
+        var main = CreateMain(new GuiSettings { Version = "1.0", Description = "{game} {version}" });
+        Assert.Equal(string.Empty, main.Game);
 
-        Assert.Equal("3000", tab.AppId);
-        Assert.Equal("3001", tab.DepotId);
+        main.Game = "Test Game";
+
+        Assert.Equal("Test Game 1.0", main.FinalDescription);
+        Assert.Equal("Test Game", main.Snapshot(800, 600).Game);
     }
 
     private sealed class FakeToolInstaller : IToolInstaller

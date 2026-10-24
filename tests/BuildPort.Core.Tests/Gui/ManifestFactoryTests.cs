@@ -15,8 +15,8 @@ public sealed class ManifestFactoryTests
         var settings = new SteamTabSettings
         {
             BuildFolder = @"C:\builds\steam",
-            AppId = "1000",
-            DepotId = "1001",
+            AppId = "480",
+            DepotId = "481",
             Username = "builder",
             Branch = "default",
         };
@@ -31,8 +31,8 @@ public sealed class ManifestFactoryTests
         var target = Assert.Single(created.Manifest.Targets);
         Assert.Equal("steam", target.Type);
         Assert.Equal(artifact.Name, target.Artifact);
-        Assert.Equal("1000", target.Settings["app_id"]);
-        Assert.Equal("1001", target.Settings["depot_id"]);
+        Assert.Equal("480", target.Settings["app_id"]);
+        Assert.Equal("481", target.Settings["depot_id"]);
         Assert.Equal("default", target.Settings["branch"]);
         Assert.Equal(@"C:\tools\steamcmd.exe", target.Settings["steamcmd_path"]);
 
@@ -132,18 +132,5 @@ public sealed class ManifestFactoryTests
 
         Assert.True(SecretRef.TryParse("keystore:" + created.SecretKey, out var secretRef, out _));
         Assert.Equal(SecretRefKind.Keystore, secretRef!.Kind);
-    }
-
-    [Theory]
-    [InlineData("Release", "PC", "1000", "1001")]
-    [InlineData("Release", "Steam Deck", "1000", "1002")]
-    [InlineData("Playtest", "PC", "2000", "2001")]
-    [InlineData("Playtest", "Steam Deck", "2000", "2002")]
-    [InlineData("Demo", "PC", "3000", "3001")]
-    [InlineData("Demo", "Steam Deck", "3000", "3002")]
-    public void SteamVariants_MapToTheIdsOfTheOldUploader(string app, string platform, string appId, string depotId)
-    {
-        Assert.True(SteamVariants.TryResolve(app, platform, out var ids));
-        Assert.Equal((appId, depotId), ids);
     }
 }

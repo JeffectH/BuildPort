@@ -50,21 +50,25 @@
         </Border>
       </Grid>
 
-      <!-- Release: version, shared description, run everything. -->
-      <Grid Grid.Row="1" ColumnDefinitions="130,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+      <!-- Release: version, game, shared description, run everything. -->
+      <Grid Grid.Row="1" ColumnDefinitions="130,200,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
         <StackPanel Grid.Column="0">
           <TextBlock Classes="cap" Text="{x:Static local:Caps.Version}" />
           <TextBox Text="{Binding Version}" Height="40" FontSize="15" ToolTip.Tip="{x:Static local:UiText.TipVersion}" />
         </StackPanel>
         <StackPanel Grid.Column="1">
+          <TextBlock Classes="cap" Text="{x:Static local:Caps.Game}" />
+          <TextBox Text="{Binding Game}" Height="40" ToolTip.Tip="{x:Static local:UiText.TipGame}" />
+        </StackPanel>
+        <StackPanel Grid.Column="2">
           <TextBlock Classes="cap" Text="{x:Static local:Caps.Description}" />
           <TextBox Text="{Binding Description}" Height="40" PlaceholderText="{x:Static local:UiText.DescriptionHint}" />
         </StackPanel>
-        <Button Grid.Column="2" Classes="accent" VerticalAlignment="Bottom" Height="40" Padding="22,0"
+        <Button Grid.Column="3" Classes="accent" VerticalAlignment="Bottom" Height="40" Padding="22,0"
                 Content="{x:Static local:UiText.UploadAllButton}" Command="{Binding UploadAllCommand}" ToolTip.Tip="{x:Static local:UiText.TipUploadAll}" />
-        <Button Grid.Column="3" VerticalAlignment="Bottom" Height="40" Padding="18,0"
+        <Button Grid.Column="4" VerticalAlignment="Bottom" Height="40" Padding="18,0"
                 Content="{x:Static local:UiText.CancelAllButton}" Command="{Binding CancelAllCommand}" ToolTip.Tip="{x:Static local:UiText.TipCancelAll}" />
-        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" FontSize="12" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
+        <TextBlock Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="3" FontSize="12" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
                    Foreground="{StaticResource MutedTextBrush}">
           <Run Text="{x:Static local:UiText.FinalDescriptionLabel}" /> <Run Text="{Binding FinalDescription, Mode=OneWay}" />
         </TextBlock>

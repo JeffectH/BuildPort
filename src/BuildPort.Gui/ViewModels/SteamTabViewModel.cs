@@ -24,13 +24,8 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
         BuildFolder = settings.BuildFolder;
         RememberSecret = settings.RememberPassword;
 
-        // Assign the backing fields so the variant callbacks do not overwrite saved (possibly edited) IDs.
-        _app = SteamVariants.Apps.Contains(settings.App) ? settings.App : SteamVariants.Apps[0];
-        _platform = SteamVariants.Platforms.Contains(settings.Platform) ? settings.Platform : SteamVariants.Platforms[0];
-        SteamVariants.TryResolve(_app, _platform, out var defaults);
-        _appId = string.IsNullOrWhiteSpace(settings.AppId) ? defaults.AppId : settings.AppId;
-        _depotId = string.IsNullOrWhiteSpace(settings.DepotId) ? defaults.DepotId : settings.DepotId;
-
+        _appId = settings.AppId;
+        _depotId = settings.DepotId;
         _username = settings.Username;
 
         var branches = settings.Branches ?? [DefaultBranch];
@@ -49,16 +44,6 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
     }
 
     public const string DefaultBranch = "default";
-
-    public IReadOnlyList<string> Apps => SteamVariants.Apps;
-
-    public IReadOnlyList<string> Platforms => SteamVariants.Platforms;
-
-    [ObservableProperty]
-    private string _app;
-
-    [ObservableProperty]
-    private string _platform;
 
     [ObservableProperty]
     private string _appId;
@@ -125,19 +110,6 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
 
     protected override bool TrimSecret => false;
 
-    partial void OnAppChanged(string value) => ApplyVariant(value, Platform);
-
-    partial void OnPlatformChanged(string value) => ApplyVariant(App, value);
-
-    private void ApplyVariant(string app, string platform)
-    {
-        if (SteamVariants.TryResolve(app, platform, out var ids))
-        {
-            AppId = ids.AppId;
-            DepotId = ids.DepotId;
-        }
-    }
-
     /// <summary>
     /// Only steamcmd has a public download. The engine reports "not found" instead of fetching it,
     /// so with no path set we install it here, before the check runs.
@@ -176,14 +148,12 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
     }
 
     public override string DescribeUpload(string version)
-        => $"Steam: {App} / {Platform}, v{version.Trim()}, {UiText.BranchWord} {(Branch.Length == 0 ? UiText.NoBranchChoice : Branch)}, {BuildFolder.Trim()}";
+        => $"Steam: App ID {AppId.Trim()} / Depot ID {DepotId.Trim()}, v{version.Trim()}, {UiText.BranchWord} {(Branch.Length == 0 ? UiText.NoBranchChoice : Branch)}, {BuildFolder.Trim()}";
 
     public SteamTabSettings ToSettings() => new()
     {
         Enabled = IncludeInAll,
         BuildFolder = BuildFolder,
-        App = App,
-        Platform = Platform,
         AppId = AppId,
         DepotId = DepotId,
         Branch = Branch,

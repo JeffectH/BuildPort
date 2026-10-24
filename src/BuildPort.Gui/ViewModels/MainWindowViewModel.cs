@@ -11,7 +11,6 @@ namespace BuildPort.Gui.ViewModels;
 public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
 {
     private readonly GuiDialogs _dialogs;
-    private readonly string _game;
 
     public MainWindowViewModel(
         GuiSettings settings,
@@ -66,11 +65,15 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(FinalDescription))]
+    private string _game;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FinalDescription))]
     private string _description;
 
     /// <summary>The description exactly as it will be sent, shown read-only so a typo in the template is visible.</summary>
     public string FinalDescription
-        => new ReleaseInfo(Version, Description, _game).TryRenderDescription(out var text)
+        => new ReleaseInfo(Version, Description, Game).TryRenderDescription(out var text)
             ? text
             : $"{UiText.DescriptionInvalid} {text}";
 
@@ -148,7 +151,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
         Language = Language,
         Version = Version,
         Description = Description,
-        Game = _game,
+        Game = Game,
         Tools = Tools.ToSettings(),
         Steam = Steam.ToSettings(),
         Vk = Vk.ToSettings(),
@@ -182,7 +185,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
             return;
         }
 
-        var release = new ReleaseInfo(Version, Description, _game);
+        var release = new ReleaseInfo(Version, Description, Game);
         var tokens = new Dictionary<PlatformTabViewModel, CancellationToken>();
         foreach (var tab in tabs)
         {

@@ -17,8 +17,8 @@ public sealed record GuiSettings
 
     public string Version { get; init; } = string.Empty;
 
-    /// <summary>Used only inside description/path templates ({game}); no field for it in the UI.</summary>
-    public string Game { get; init; } = "My Game";
+    /// <summary>Substituted for {game} in the description.</summary>
+    public string Game { get; init; } = string.Empty;
 
     /// <summary>Build description shared by every platform; {version} and {game} are filled in.</summary>
     public string Description { get; init; } = "Update build to v{version}";
@@ -37,12 +37,6 @@ public sealed record SteamTabSettings
     public bool Enabled { get; init; } = true;
 
     public string BuildFolder { get; init; } = string.Empty;
-
-    /// <summary>One of <see cref="SteamVariants.Apps"/>.</summary>
-    public string App { get; init; } = SteamVariants.Apps[0];
-
-    /// <summary>One of <see cref="SteamVariants.Platforms"/>.</summary>
-    public string Platform { get; init; } = SteamVariants.Platforms[0];
 
     public string AppId { get; init; } = string.Empty;
 

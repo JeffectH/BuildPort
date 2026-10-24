@@ -19,6 +19,7 @@ public static class UiText
     public static string AppTitle => "BuildPort";
 
     public static string VersionLabel => T("Version:", "Версия:");
+    public static string GameLabel => T("Game:", "Игра:");
     public static string DescriptionLabel => T("Description:", "Описание:");
     public static string DescriptionHint => T(
         "Shared by every platform. {version} and {game} are filled in automatically",
@@ -55,8 +56,6 @@ public static class UiText
         "steamcmd not found, downloading it from Valve…",
         "steamcmd не найден, скачиваю с сайта Valve…");
 
-    public static string SteamAppLabel => T("App:", "Приложение:");
-    public static string SteamPlatformLabel => T("Platform:", "Платформа:");
     public static string SteamAppIdLabel => "App ID:";
     public static string SteamDepotIdLabel => "Depot ID:";
     public static string SteamBranchLabel => T("Branch (SetLive):", "Ветка (SetLive):");
@@ -163,6 +162,9 @@ public static class UiText
     public static string TipVersion => T(
         "Build version. Substituted for {version} in the description.",
         "Версия билда. Подставляется вместо {version} в описании.");
+    public static string TipGame => T(
+        "Game name. Substituted for {game} in the description.",
+        "Название игры. Подставляется вместо {game} в описании.");
     public static string TipToolsStatus => T(
         "Whether the platform upload programs are found. Paths are set on the “Tools” tab.",
         "Найдены ли программы загрузки площадок. Пути задаются на вкладке «Инструменты».");
@@ -182,12 +184,9 @@ public static class UiText
     public static string TipCreateFolder => T(
         "Create the folder typed in the field. With the field empty, the folder is created next to the build folder.",
         "Создать папку, указанную в поле. Если поле пустое, папка создастся рядом с папкой билда.");
-    public static string TipSteamApp => T(
-        "Which Steam app to upload to. Fills in the App ID and Depot ID.",
-        "В какое приложение Steam загружать. Подставляет App ID и Depot ID.");
-    public static string TipSteamPlatform => T(
-        "Which depot to upload to. Fills in the App ID and Depot ID.",
-        "В какое хранилище (депо) загружать. Подставляет App ID и Depot ID.");
+    public static string TipSteamAppId => T(
+        "The Steamworks app to upload to.",
+        "Приложение Steamworks, в которое загружать билд.");
     public static string TipSteamDepotId => T(
         "The Steamworks depot that receives the build files.",
         "Депо Steamworks, в которое попадут файлы билда.");
