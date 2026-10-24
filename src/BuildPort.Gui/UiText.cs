@@ -1,3 +1,5 @@
+using System.Reflection;
+
 namespace BuildPort.Gui;
 
 public enum UiLanguage
@@ -17,6 +19,11 @@ public static class UiText
     private static string T(string en, string ru) => Language == UiLanguage.Russian ? ru : en;
 
     public static string AppTitle => "BuildPort";
+
+    // InformationalVersion carries a "+<commit sha>" suffix from the SDK; the window shows only the SemVer part.
+    public static string AppVersion { get; } = "v" + (typeof(UiText).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0]
+        ?? throw new InvalidOperationException("Assembly has no informational version."));
 
     public static string VersionLabel => T("Version:", "Версия:");
     public static string GameLabel => T("Game:", "Игра:");

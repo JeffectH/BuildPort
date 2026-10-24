@@ -40,3 +40,7 @@ bstool.exe
 desktop.ini
 .DS_Store
 Thumbs.db
+
+# Local agent instructions, kept out of the repository.
+/CLAUDE.md
+/AGENTS.md

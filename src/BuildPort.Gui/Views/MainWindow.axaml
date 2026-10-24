@@ -31,7 +31,7 @@
     <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*" Margin="26,22,26,22" RowSpacing="14">
 
       <!-- Header: logo, title, tools status. -->
-      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="14">
         <Image Grid.Column="0" Width="46" Height="46" Source="avares://BuildPort.Gui/Assets/BuildPort.png" />
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
           <TextBlock Text="{x:Static local:UiText.AppTitle}" FontSize="24" FontWeight="SemiBold" />
@@ -48,6 +48,8 @@
             <TextBlock FontSize="13" Foreground="{StaticResource MutedTextBrush}" Text="{x:Static local:UiText.ToolsSomeMissing}" IsVisible="{Binding !AllToolsFound}" />
           </StackPanel>
         </Border>
+        <TextBlock Grid.Column="3" VerticalAlignment="Center" FontSize="13" Text="{x:Static local:UiText.AppVersion}"
+                   Foreground="{StaticResource MutedTextBrush}" />
       </Grid>
 
       <!-- Release: version, game, shared description, run everything. -->

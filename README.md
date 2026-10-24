@@ -93,6 +93,10 @@ user on the machine through the process list, and the vendor writes the full com
 log file. BuildPort cannot fix this. It adds no leaks of its own, and `buildport doctor` will tell you
 where plaintext tokens are sitting on your disk.
 
+## Versioning
+
+Every commit bumps the version in `Directory.Build.props`. Which part to bump: [docs/versioning.md](docs/versioning.md).
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
