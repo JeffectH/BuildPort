@@ -1,7 +1,8 @@
 # Build output
 bin/
 obj/
-artifacts/
+# Anchored for the same reason as /secrets/ below: it must not hide the Artifacts namespace folders.
+/artifacts/
 *.user
 *.suo
 .vs/
