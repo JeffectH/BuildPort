@@ -19,11 +19,11 @@
 
         <StackPanel Grid.Row="0" Grid.Column="0">
           <TextBlock Classes="cap" Text="{x:Static local:Caps.App}" />
-          <ComboBox ItemsSource="{Binding Apps}" SelectedItem="{Binding App}" HorizontalAlignment="Stretch" />
+          <ComboBox ItemsSource="{Binding Apps}" SelectedItem="{Binding App}" ToolTip.Tip="{x:Static local:UiText.TipSteamApp}" HorizontalAlignment="Stretch" />
         </StackPanel>
         <StackPanel Grid.Row="0" Grid.Column="1">
           <TextBlock Classes="cap" Text="{x:Static local:Caps.Platform}" />
-          <ComboBox ItemsSource="{Binding Platforms}" SelectedItem="{Binding Platform}" HorizontalAlignment="Stretch" />
+          <ComboBox ItemsSource="{Binding Platforms}" SelectedItem="{Binding Platform}" ToolTip.Tip="{x:Static local:UiText.TipSteamPlatform}" HorizontalAlignment="Stretch" />
         </StackPanel>
 
         <StackPanel Grid.Row="1" Grid.Column="0">
@@ -34,7 +34,7 @@
           <TextBlock Classes="cap" Text="{x:Static local:Caps.SteamPassword}" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <TextBox Grid.Column="0" Text="{Binding SecretValue}" PasswordChar="●" PlaceholderText="{x:Static local:UiText.SecretHintShort}" />
-            <ToggleButton Grid.Column="1" Classes="pill" Content="{x:Static local:UiText.RememberSecret}" IsChecked="{Binding RememberSecret}" />
+            <ToggleButton Grid.Column="1" Classes="pill" Content="{x:Static local:UiText.RememberSecret}" IsChecked="{Binding RememberSecret}" ToolTip.Tip="{x:Static local:UiText.TipRememberSecret}" />
           </Grid>
         </StackPanel>
 
@@ -44,7 +44,7 @@
         </StackPanel>
         <StackPanel Grid.Row="2" Grid.Column="1">
           <TextBlock Classes="cap" Text="{x:Static local:Caps.DepotId}" />
-          <TextBox Text="{Binding DepotId}" />
+          <TextBox Text="{Binding DepotId}" ToolTip.Tip="{x:Static local:UiText.TipSteamDepotId}" />
         </StackPanel>
 
         <StackPanel Grid.Row="3" Grid.ColumnSpan="2">
@@ -58,10 +58,10 @@
         <StackPanel Grid.Row="4" Grid.ColumnSpan="2">
           <TextBlock Classes="cap" Text="{x:Static local:Caps.Branch}" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <ComboBox ItemsSource="{Binding BranchChoices}" SelectedItem="{Binding SelectedChoice}" Width="220" />
-            <Button Content="{x:Static local:UiText.RemoveBranchButton}" Command="{Binding RemoveBranchCommand}" />
+            <ComboBox ItemsSource="{Binding BranchChoices}" SelectedItem="{Binding SelectedChoice}" ToolTip.Tip="{x:Static local:UiText.TipSteamBranch}" Width="220" />
+            <Button Content="{x:Static local:UiText.RemoveBranchButton}" Command="{Binding RemoveBranchCommand}" ToolTip.Tip="{x:Static local:UiText.TipRemoveBranch}" />
             <TextBox Text="{Binding NewBranch}" Width="170" Margin="12,0,0,0" PlaceholderText="{x:Static local:UiText.NewBranchHint}" />
-            <Button Content="{x:Static local:UiText.AddBranchButton}" Command="{Binding AddBranchCommand}" />
+            <Button Content="{x:Static local:UiText.AddBranchButton}" Command="{Binding AddBranchCommand}" ToolTip.Tip="{x:Static local:UiText.TipAddBranch}" />
           </StackPanel>
         </StackPanel>
       </Grid>

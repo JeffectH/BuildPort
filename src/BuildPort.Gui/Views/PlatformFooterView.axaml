@@ -8,10 +8,10 @@
 
     <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
       <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
-        <Button Height="40" Content="{x:Static local:UiText.ValidateButton}" Command="{Binding ValidateCommand}" />
-        <Button Classes="accent" Height="40" Padding="22,0" Content="{x:Static local:UiText.UploadButton}" Command="{Binding UploadCommand}" />
-        <Button Height="40" Foreground="{StaticResource MutedTextBrush}" Content="{x:Static local:UiText.CancelButton}" Command="{Binding CancelCommand}" />
-        <ToggleButton Classes="pill" Height="40" Content="{x:Static local:UiText.IncludeInAll}" IsChecked="{Binding IncludeInAll}" />
+        <Button Height="40" Content="{x:Static local:UiText.ValidateButton}" Command="{Binding ValidateCommand}" ToolTip.Tip="{x:Static local:UiText.TipValidate}" />
+        <Button Classes="accent" Height="40" Padding="22,0" Content="{x:Static local:UiText.UploadButton}" Command="{Binding UploadCommand}" ToolTip.Tip="{x:Static local:UiText.TipUpload}" />
+        <Button Height="40" Foreground="{StaticResource MutedTextBrush}" Content="{x:Static local:UiText.CancelButton}" Command="{Binding CancelCommand}" ToolTip.Tip="{x:Static local:UiText.TipCancel}" />
+        <ToggleButton Classes="pill" Height="40" Content="{x:Static local:UiText.IncludeInAll}" IsChecked="{Binding IncludeInAll}" ToolTip.Tip="{x:Static local:UiText.TipIncludeInAll}" />
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0"
                   IsVisible="{Binding ResultSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">

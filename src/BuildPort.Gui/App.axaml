@@ -27,6 +27,12 @@
       </FluentTheme.Palettes>
     </FluentTheme>
 
+    <!-- Hints appear only once the pointer rests on a control; they also explain why a button is disabled. -->
+    <Style Selector=":is(Control)">
+      <Setter Property="ToolTip.ShowDelay" Value="700" />
+      <Setter Property="ToolTip.ShowOnDisabled" Value="True" />
+    </Style>
+
     <Style Selector="TextBox">
       <Setter Property="CornerRadius" Value="9" />
       <Setter Property="MinHeight" Value="38" />

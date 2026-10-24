@@ -156,6 +156,58 @@ public static class UiText
     public static string YesButton => T("Yes", "Да");
     public static string NoButton => T("No", "Нет");
 
+    public static string TipUploadAll => T(
+        "Check and upload every platform marked for “Upload all”. Asks for confirmation before uploading.",
+        "Проверить и загрузить все площадки, отмеченные для «Всё сразу». Перед загрузкой попросит подтверждение.");
+    public static string TipCancelAll => T("Stop every running check and upload.", "Остановить все идущие проверки и загрузки.");
+    public static string TipVersion => T(
+        "Build version. Substituted for {version} in the description.",
+        "Версия билда. Подставляется вместо {version} в описании.");
+    public static string TipToolsStatus => T(
+        "Whether the platform upload programs are found. Paths are set on the “Tools” tab.",
+        "Найдены ли программы загрузки площадок. Пути задаются на вкладке «Инструменты».");
+    public static string TipValidate => T(
+        "Check the fields and the build folder without uploading anything.",
+        "Проверить поля и папку билда, ничего не загружая.");
+    public static string TipUpload => T(
+        "Check, then upload this platform's build. Asks for confirmation before uploading.",
+        "Проверить и загрузить билд на эту площадку. Перед загрузкой попросит подтверждение.");
+    public static string TipCancel => T("Stop this platform's check or upload.", "Остановить проверку или загрузку этой площадки.");
+    public static string TipIncludeInAll => T(
+        "When on, “Upload all” also uploads this platform.",
+        "Если включено, «Всё сразу» загрузит и эту площадку.");
+    public static string TipRememberSecret => T(
+        "Save the value encrypted under your Windows account, so the field can be left empty next time.",
+        "Сохранить значение в зашифрованном виде под вашей учётной записью Windows, чтобы в следующий раз оставить поле пустым.");
+    public static string TipCreateFolder => T(
+        "Create the folder typed in the field. With the field empty, the folder is created next to the build folder.",
+        "Создать папку, указанную в поле. Если поле пустое, папка создастся рядом с папкой билда.");
+    public static string TipSteamApp => T(
+        "Which Steam app to upload to. Fills in the App ID and Depot ID.",
+        "В какое приложение Steam загружать. Подставляет App ID и Depot ID.");
+    public static string TipSteamPlatform => T(
+        "Which depot to upload to. Fills in the App ID and Depot ID.",
+        "В какое хранилище (депо) загружать. Подставляет App ID и Depot ID.");
+    public static string TipSteamDepotId => T(
+        "The Steamworks depot that receives the build files.",
+        "Депо Steamworks, в которое попадут файлы билда.");
+    public static string TipSteamBranch => T(
+        "After upload, the build is set live on this branch. “(do not set live)” only uploads it.",
+        "После загрузки билд публикуется в этой ветке. «(не публиковать)» — только загрузить.");
+    public static string TipRemoveBranch => T("Remove the selected branch from the list.", "Убрать выбранную ветку из списка.");
+    public static string TipAddBranch => T("Add the typed branch name to the list.", "Добавить введённое имя ветки в список.");
+    public static string TipVkAssembly => T(
+        "The folder containing build.ini, which bstool uploads with.",
+        "Папка с build.ini, с которой работает bstool.");
+    public static string TipRtArtifacts => T(
+        "Where buildtool puts its work files. Must be outside the build folder.",
+        "Куда buildtool складывает рабочие файлы. Должна быть вне папки билда.");
+    public static string TipInstallTool => T(
+        "Pick a folder: the program is downloaded into a subfolder of it and the path is filled in.",
+        "Выберите папку: программа скачается в её подпапку, а путь подставится сам.");
+    public static string TipCopyLink => T("Copy the build's public link.", "Скопировать публичную ссылку на билд.");
+    public static string TipDismissRun => T("Remove this line from the list.", "Убрать строку из списка.");
+
     public static string SettingsTabTitle => T("SETTINGS", "НАСТРОЙКИ");
     public static string LanguageLabel => T("Interface language:", "Язык интерфейса:");
     public static string LanguageRestartNotice => T(

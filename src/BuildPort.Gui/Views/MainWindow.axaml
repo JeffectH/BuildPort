@@ -39,7 +39,8 @@
                      Foreground="{StaticResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
         <Border Grid.Column="2" VerticalAlignment="Center" BorderBrush="{StaticResource CardBorderBrush}"
-                BorderThickness="1" CornerRadius="999" Padding="14,6">
+                BorderThickness="1" CornerRadius="999" Padding="14,6"
+                Background="Transparent" ToolTip.Tip="{x:Static local:UiText.TipToolsStatus}">
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="#3DDC84" IsVisible="{Binding AllToolsFound}" />
             <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{StaticResource AccentBrush}" IsVisible="{Binding !AllToolsFound}" />
@@ -53,16 +54,16 @@
       <Grid Grid.Row="1" ColumnDefinitions="130,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
         <StackPanel Grid.Column="0">
           <TextBlock Classes="cap" Text="{x:Static local:Caps.Version}" />
-          <TextBox Text="{Binding Version}" Height="40" FontSize="15" />
+          <TextBox Text="{Binding Version}" Height="40" FontSize="15" ToolTip.Tip="{x:Static local:UiText.TipVersion}" />
         </StackPanel>
         <StackPanel Grid.Column="1">
           <TextBlock Classes="cap" Text="{x:Static local:Caps.Description}" />
           <TextBox Text="{Binding Description}" Height="40" PlaceholderText="{x:Static local:UiText.DescriptionHint}" />
         </StackPanel>
         <Button Grid.Column="2" Classes="accent" VerticalAlignment="Bottom" Height="40" Padding="22,0"
-                Content="{x:Static local:UiText.UploadAllButton}" Command="{Binding UploadAllCommand}" />
+                Content="{x:Static local:UiText.UploadAllButton}" Command="{Binding UploadAllCommand}" ToolTip.Tip="{x:Static local:UiText.TipUploadAll}" />
         <Button Grid.Column="3" VerticalAlignment="Bottom" Height="40" Padding="18,0"
-                Content="{x:Static local:UiText.CancelAllButton}" Command="{Binding CancelAllCommand}" />
+                Content="{x:Static local:UiText.CancelAllButton}" Command="{Binding CancelAllCommand}" ToolTip.Tip="{x:Static local:UiText.TipCancelAll}" />
         <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" FontSize="12" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
                    Foreground="{StaticResource MutedTextBrush}">
           <Run Text="{x:Static local:UiText.FinalDescriptionLabel}" /> <Run Text="{Binding FinalDescription, Mode=OneWay}" />
@@ -119,9 +120,9 @@
                 </Panel>
                 <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Margin="8,0,0,0" IsVisible="{Binding HasPublicUrl}">
                   <TextBlock Text="{Binding PublicUrl}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="200" />
-                  <Button Content="{x:Static local:UiText.CopyLinkButton}" Command="{Binding CopyLinkCommand}" />
+                  <Button Content="{x:Static local:UiText.CopyLinkButton}" Command="{Binding CopyLinkCommand}" ToolTip.Tip="{x:Static local:UiText.TipCopyLink}" />
                 </StackPanel>
-                <Button Grid.Column="4" Content="{x:Static local:UiText.DismissRunButton}" Command="{Binding DismissCommand}"
+                <Button Grid.Column="4" Content="{x:Static local:UiText.DismissRunButton}" Command="{Binding DismissCommand}" ToolTip.Tip="{x:Static local:UiText.TipDismissRun}"
                         IsVisible="{Binding IsFinished}" Margin="8,0,0,0" />
               </Grid>
             </DataTemplate>
