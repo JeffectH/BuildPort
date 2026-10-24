@@ -34,7 +34,12 @@
       <Button Grid.Row="2" Grid.Column="2" Content="{x:Static local:UiText.BrowseButton}" Command="{Binding BrowseBuildFolderCommand}" Margin="8,4,0,4" />
 
       <TextBlock Grid.Row="3" Text="{x:Static local:UiText.SteamBranchLabel}" VerticalAlignment="Center" />
-      <TextBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Branch}" PlaceholderText="{x:Static local:UiText.SteamBranchHint}" Margin="0,4" />
+      <StackPanel Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8" Margin="0,4">
+        <ComboBox ItemsSource="{Binding BranchChoices}" SelectedItem="{Binding SelectedChoice}" Width="200" />
+        <Button Content="{x:Static local:UiText.RemoveBranchButton}" Command="{Binding RemoveBranchCommand}" />
+        <TextBox Text="{Binding NewBranch}" Width="170" Margin="16,0,0,0" PlaceholderText="{x:Static local:UiText.NewBranchHint}" />
+        <Button Content="{x:Static local:UiText.AddBranchButton}" Command="{Binding AddBranchCommand}" />
+      </StackPanel>
 
 
 

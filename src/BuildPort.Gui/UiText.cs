@@ -39,7 +39,12 @@ public static class UiText
     public const string SteamAppIdLabel = "App ID:";
     public const string SteamDepotIdLabel = "Depot ID:";
     public const string SteamBranchLabel = "Ветка (SetLive):";
-    public const string SteamBranchHint = "Пусто — билд загрузится, но на ветке не появится";
+    public const string NoBranchChoice = "(не публиковать)";
+    public const string BranchWord = "ветка";
+    public const string NewBranchHint = "новая ветка";
+    public const string AddBranchButton = "Добавить";
+    public const string RemoveBranchButton = "Удалить";
+    public const string BranchInvalid = "Имя ветки не должно содержать пробелов и кавычек.";
     public const string SteamUsernameLabel = "Логин Steam:";
     public const string SteamPasswordLabel = "Пароль Steam:";
 

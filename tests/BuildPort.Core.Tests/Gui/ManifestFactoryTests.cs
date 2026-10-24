@@ -46,7 +46,7 @@ public sealed class ManifestFactoryTests
     {
         var created = ManifestFactory.CreateSteam(
             new ReleaseInfo("1.0", string.Empty, "Game"),
-            new SteamTabSettings { BuildFolder = "x", AppId = "1", DepotId = "2", Username = "u" },
+            new SteamTabSettings { BuildFolder = "x", AppId = "1", DepotId = "2", Username = "u", Branch = string.Empty },
             new ToolsSettings());
 
         var settings = Assert.Single(created.Manifest.Targets).Settings;

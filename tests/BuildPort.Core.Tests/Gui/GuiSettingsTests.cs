@@ -27,8 +27,11 @@ public sealed class GuiSettingsTests
             Rt = new RtTabSettings { ArtifactsFolder = @"C:\r" },
         };
 
-        var restored = JsonSerializer.Deserialize<GuiSettings>(JsonSerializer.Serialize(settings));
+        var json = JsonSerializer.Serialize(settings);
+        var restored = JsonSerializer.Deserialize<GuiSettings>(json);
 
-        Assert.Equal(settings, restored);
+        Assert.Equal(json, JsonSerializer.Serialize(restored));
+        Assert.Equal("0.8.26", restored!.Version);
+        Assert.Equal(@"C:\a", restored.Vk.AssemblyFolder);
     }
 }

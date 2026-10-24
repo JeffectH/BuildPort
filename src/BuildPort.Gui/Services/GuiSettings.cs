@@ -44,7 +44,13 @@ public sealed record SteamTabSettings
     public string DepotId { get; init; } = string.Empty;
 
     /// <summary>Steam branch to set live. Empty uploads the build without setting it live.</summary>
-    public string Branch { get; init; } = string.Empty;
+    public string Branch { get; init; } = "default";
+
+    /// <summary>
+    /// Branches offered in the dropdown. Null means settings written before the list existed; the tab then
+    /// starts from "default" instead of treating the old empty Branch as a deliberate "do not publish".
+    /// </summary>
+    public IReadOnlyList<string>? Branches { get; init; }
 
     public string Username { get; init; } = string.Empty;
 
