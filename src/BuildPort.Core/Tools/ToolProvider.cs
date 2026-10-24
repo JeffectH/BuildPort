@@ -76,6 +76,85 @@ public sealed class ToolProvider : IToolProvider
         return await DownloadAndInstallAsync(definition, source, cancellationToken);
     }
 
+    /// <summary>
+    /// Downloads a tool into a folder the user chose, instead of the private cache, and returns the executable's
+    /// path. Existing files in the folder are overwritten, so installing again updates the tool in place.
+    /// </summary>
+    public async Task<string> InstallToAsync(string toolId, string destinationDirectory, CancellationToken cancellationToken)
+    {
+        var definition = GetDefinition(toolId);
+        var osKey = CurrentOsKey();
+        if (!definition.Sources.TryGetValue(osKey, out var source))
+        {
+            throw new InvalidOperationException(
+                $"'{definition.DisplayName}' has no automatic download for '{osKey}'. {definition.ManualInstallHint}");
+        }
+
+        if (source.ArchiveKind == ToolArchiveKind.TarGz)
+        {
+            throw new NotSupportedException(
+                $"'{definition.DisplayName}' ships as a .tar.gz archive on '{osKey}'. BuildPort can only unpack zip " +
+                $"archives automatically. Download and extract it yourself from {source.Url}.");
+        }
+
+        var tempFile = Path.Combine(Path.GetTempPath(), $"buildport-{definition.Id}-{Guid.NewGuid():N}.download");
+        var tempExtractDirectory = Path.Combine(Path.GetTempPath(), $"buildport-{definition.Id}-{Guid.NewGuid():N}");
+
+        try
+        {
+            await DownloadAndVerifyAsync(definition, source, tempFile, cancellationToken);
+
+            var fullDestination = Path.GetFullPath(destinationDirectory);
+            Directory.CreateDirectory(fullDestination);
+
+            if (source.ArchiveKind == ToolArchiveKind.None)
+            {
+                var target = Path.Combine(fullDestination, definition.RelativeExecutablePath);
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                File.Move(tempFile, target, overwrite: true);
+                return target;
+            }
+
+            Directory.CreateDirectory(tempExtractDirectory);
+            ExtractZipSafely(tempFile, tempExtractDirectory);
+
+            if (!File.Exists(Path.Combine(tempExtractDirectory, definition.RelativeExecutablePath)))
+            {
+                throw new InvalidOperationException(
+                    $"'{definition.DisplayName}' archive from {source.Url} did not contain the expected " +
+                    $"executable at '{definition.RelativeExecutablePath}'.");
+            }
+
+            CopyTree(tempExtractDirectory, fullDestination);
+            return Path.Combine(fullDestination, definition.RelativeExecutablePath);
+        }
+        finally
+        {
+            if (File.Exists(tempFile))
+            {
+                File.Delete(tempFile);
+            }
+
+            if (Directory.Exists(tempExtractDirectory))
+            {
+                Directory.Delete(tempExtractDirectory, recursive: true);
+            }
+        }
+    }
+
+    private static void CopyTree(string sourceDirectory, string destinationDirectory)
+    {
+        foreach (var directory in Directory.EnumerateDirectories(sourceDirectory, "*", SearchOption.AllDirectories))
+        {
+            Directory.CreateDirectory(Path.Combine(destinationDirectory, Path.GetRelativePath(sourceDirectory, directory)));
+        }
+
+        foreach (var file in Directory.EnumerateFiles(sourceDirectory, "*", SearchOption.AllDirectories))
+        {
+            File.Copy(file, Path.Combine(destinationDirectory, Path.GetRelativePath(sourceDirectory, file)), overwrite: true);
+        }
+    }
+
     public Task<bool> IsInstalledAsync(string toolId, CancellationToken cancellationToken)
     {
         if (_pathOverrides.TryGetValue(toolId, out var overridePath))
@@ -157,16 +236,7 @@ public sealed class ToolProvider : IToolProvider
 
         try
         {
-            _logger.Info($"Downloading '{definition.DisplayName}' from {source.Url}");
-
-            await using (var httpStream = await _httpClient.GetStreamAsync(source.Url, cancellationToken))
-            await using (var fileStream = new FileStream(tempFile, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                await httpStream.CopyToAsync(fileStream, cancellationToken);
-            }
-
-            var actualSha256 = await ComputeSha256Async(tempFile, cancellationToken);
-            VerifyHash(definition, source, actualSha256);
+            await DownloadAndVerifyAsync(definition, source, tempFile, cancellationToken);
 
             Directory.CreateDirectory(Path.GetDirectoryName(versionDirectory)!);
 
@@ -195,6 +265,21 @@ public sealed class ToolProvider : IToolProvider
                 Directory.Delete(tempExtractDirectory, recursive: true);
             }
         }
+    }
+
+    private async Task DownloadAndVerifyAsync(
+        ToolDefinition definition, ToolSource source, string tempFile, CancellationToken cancellationToken)
+    {
+        _logger.Info($"Downloading '{definition.DisplayName}' from {source.Url}");
+
+        await using (var httpStream = await _httpClient.GetStreamAsync(source.Url, cancellationToken))
+        await using (var fileStream = new FileStream(tempFile, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            await httpStream.CopyToAsync(fileStream, cancellationToken);
+        }
+
+        var actualSha256 = await ComputeSha256Async(tempFile, cancellationToken);
+        VerifyHash(definition, source, actualSha256);
     }
 
     private void VerifyHash(ToolDefinition definition, ToolSource source, string actualSha256)

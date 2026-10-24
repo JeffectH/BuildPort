@@ -33,6 +33,9 @@
       <TabItem Header="RT" FontSize="16">
         <views:RtTabView DataContext="{Binding Rt}" />
       </TabItem>
+      <TabItem Header="{x:Static local:UiText.ToolsTabTitle}" FontSize="16">
+        <views:ToolsTabView DataContext="{Binding Tools}" />
+      </TabItem>
     </TabControl>
 
     <Border Grid.Row="3" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"

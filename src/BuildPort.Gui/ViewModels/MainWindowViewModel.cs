@@ -17,16 +17,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
         GuiSettings settings,
         IUiDispatcher dispatcher,
         GuiDialogs dialogs,
-        Func<UserPromptRequest, CancellationToken, Task<string?>> showUserPrompt)
+        Func<UserPromptRequest, CancellationToken, Task<string?>> showUserPrompt,
+        IToolInstaller toolInstaller)
     {
         _dialogs = dialogs;
         _game = settings.Game;
         _version = settings.Version;
 
         var prompt = new GuiUserPrompt(showUserPrompt);
-        Steam = new SteamTabViewModel(settings.Steam, dispatcher, dialogs, prompt, NewRun("Steam"));
-        Vk = new VkTabViewModel(settings.Vk, dispatcher, dialogs, prompt, NewRun("VK"));
-        Rt = new RtTabViewModel(settings.Rt, dispatcher, dialogs, prompt, NewRun("RT"));
+        Tools = new ToolsTabViewModel(settings.Tools, dialogs, toolInstaller);
+        Steam = new SteamTabViewModel(settings.Steam, Tools, dispatcher, dialogs, prompt, NewRun("Steam"));
+        Vk = new VkTabViewModel(settings.Vk, Tools, dispatcher, dialogs, prompt, NewRun("VK"));
+        Rt = new RtTabViewModel(settings.Rt, Tools, dispatcher, dialogs, prompt, NewRun("RT"));
         Tabs = [Steam, Vk, Rt];
 
         foreach (var tab in Tabs)
@@ -35,6 +37,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
             tab.PropertyChanged += OnTabPropertyChanged;
         }
     }
+
+    public ToolsTabViewModel Tools { get; }
 
     public SteamTabViewModel Steam { get; }
 
@@ -88,6 +92,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
         WindowHeight = windowHeight,
         Version = Version,
         Game = _game,
+        Tools = Tools.ToSettings(),
         Steam = Steam.ToSettings(),
         Vk = Vk.ToSettings(),
         Rt = Rt.ToSettings(),

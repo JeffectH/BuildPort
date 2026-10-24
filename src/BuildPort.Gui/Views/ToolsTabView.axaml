@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:BuildPort.Gui.ViewModels"
+             xmlns:local="using:BuildPort.Gui"
+             x:Class="BuildPort.Gui.Views.ToolsTabView"
+             x:DataType="vm:ToolsTabViewModel">
+  <ScrollViewer Margin="12">
+    <ScrollViewer.Styles>
+      <Style Selector="TextBlock.error">
+        <Setter Property="Foreground" Value="IndianRed" />
+      </Style>
+    </ScrollViewer.Styles>
+    <StackPanel Spacing="14">
+
+      <TextBlock Text="{x:Static local:UiText.ToolsIntro}" TextWrapping="Wrap" Foreground="{StaticResource MutedTextBrush}" />
+
+      <ItemsControl ItemsSource="{Binding Rows}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ToolRowViewModel">
+            <Border Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+                    BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,0,0,10">
+              <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+
+                <StackPanel Grid.Row="0" Grid.ColumnSpan="3" Orientation="Horizontal" Spacing="12">
+                  <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  <TextBlock Text="{x:Static local:UiText.ToolFound}" Foreground="SeaGreen" VerticalAlignment="Center" IsVisible="{Binding IsFound}" />
+                  <TextBlock Text="{x:Static local:UiText.ToolNotFound}" Foreground="IndianRed" VerticalAlignment="Center" IsVisible="{Binding !IsFound}" />
+                  <TextBlock Text="{Binding SourceUrl}" FontSize="11" Foreground="{StaticResource MutedTextBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding Path}" Margin="0,8,0,0" />
+                <Button Grid.Row="1" Grid.Column="1" Content="{x:Static local:UiText.BrowseButton}" Command="{Binding BrowseCommand}" Margin="8,8,0,0" />
+                <Button Grid.Row="1" Grid.Column="2" Content="{x:Static local:UiText.InstallButton}" Command="{Binding InstallCommand}" Margin="8,8,0,0" />
+
+                <ProgressBar Grid.Row="2" Grid.ColumnSpan="3" IsIndeterminate="True" Height="8" Margin="0,8,0,0" IsVisible="{Binding IsBusy}" />
+
+                <TextBlock Grid.Row="3" Grid.ColumnSpan="3" Text="{Binding Message}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Classes.error="{Binding IsError}"
+                           IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

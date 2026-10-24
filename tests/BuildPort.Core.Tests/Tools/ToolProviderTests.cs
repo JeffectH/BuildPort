@@ -146,6 +146,59 @@ public sealed class ToolProviderTests : IDisposable
         Assert.Empty(handler.RequestedUrls);
     }
 
+    [Fact]
+    public async Task InstallToAsync_ExtractsWholeArchiveIntoChosenFolder_AndLeavesTheCacheEmpty()
+    {
+        var zipBytes = BuildZip(
+            ("tool.exe", Encoding.UTF8.GetBytes("fake-exe-content")),
+            ("lib/helper.dll", Encoding.UTF8.GetBytes("helper")));
+        const string url = "https://example.test/tool-install.zip";
+        var (provider, handler, _) = CreateProvider("tool-i", url, Sha256Hex(zipBytes));
+        handler.SetResponse(url, zipBytes);
+        var destination = Path.Combine(_cacheRoot, "chosen", "tool-i");
+
+        var path = await provider.InstallToAsync("tool-i", destination, CancellationToken.None);
+
+        Assert.Equal(Path.Combine(Path.GetFullPath(destination), "tool.exe"), path);
+        Assert.Equal("fake-exe-content", await File.ReadAllTextAsync(path));
+        Assert.True(File.Exists(Path.Combine(destination, "lib", "helper.dll")));
+        Assert.False(Directory.Exists(Path.Combine(_cacheRoot, "tool-i")));
+    }
+
+    [Fact]
+    public async Task InstallToAsync_ExistingInstall_IsOverwrittenInPlace_KeepingForeignFiles()
+    {
+        var first = BuildZip(("tool.exe", Encoding.UTF8.GetBytes("v1")));
+        var second = BuildZip(("tool.exe", Encoding.UTF8.GetBytes("v2")));
+        const string url = "https://example.test/tool-update.zip";
+        var (provider, handler, _) = CreateProvider("tool-j", url, expectedSha256: null);
+        var destination = Path.Combine(_cacheRoot, "chosen", "tool-j");
+
+        handler.SetResponse(url, first);
+        await provider.InstallToAsync("tool-j", destination, CancellationToken.None);
+        await File.WriteAllTextAsync(Path.Combine(destination, "user-notes.txt"), "mine");
+        handler.SetResponse(url, second);
+        var path = await provider.InstallToAsync("tool-j", destination, CancellationToken.None);
+
+        Assert.Equal("v2", await File.ReadAllTextAsync(path));
+        Assert.Equal("mine", await File.ReadAllTextAsync(Path.Combine(destination, "user-notes.txt")));
+    }
+
+    [Fact]
+    public async Task InstallToAsync_HashMismatch_ThrowsAndWritesNothingToTheChosenFolder()
+    {
+        var zipBytes = BuildZip(("tool.exe", Encoding.UTF8.GetBytes("x")));
+        const string url = "https://example.test/tool-bad.zip";
+        var (provider, handler, _) = CreateProvider("tool-k", url, new string('0', 64));
+        handler.SetResponse(url, zipBytes);
+        var destination = Path.Combine(_cacheRoot, "chosen", "tool-k");
+
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => provider.InstallToAsync("tool-k", destination, CancellationToken.None));
+
+        Assert.False(Directory.Exists(destination));
+    }
+
     /// <summary>
     /// Builds a ToolProvider wired to a fake HTTP handler and a fresh cache directory for one test.
     /// The tool definition registers the same source under every OS key so the test passes regardless

@@ -35,6 +35,7 @@ public abstract partial class PlatformTabViewModel : ObservableObject
     private readonly IUiDispatcher _dispatcher;
     private readonly GuiDialogs _dialogs;
     private readonly IUserPrompt _prompt;
+    private readonly string _toolId;
 
     private ReleaseSession? _session;
     private PublishPlan? _plan;
@@ -42,14 +43,16 @@ public abstract partial class PlatformTabViewModel : ObservableObject
 
     protected PlatformTabViewModel(
         string displayName,
-        string toolFileName,
+        string toolId,
+        ToolsTabViewModel tools,
         IUiDispatcher dispatcher,
         GuiDialogs dialogs,
         IUserPrompt prompt,
         UploadRunViewModel run)
     {
         DisplayName = displayName;
-        ToolFileName = toolFileName;
+        _toolId = toolId;
+        Tools = tools;
         _dispatcher = dispatcher;
         _dialogs = dialogs;
         _prompt = prompt;
@@ -60,8 +63,10 @@ public abstract partial class PlatformTabViewModel : ObservableObject
 
     public string DisplayName { get; }
 
-    /// <summary>File name offered in the tool picker, e.g. "steamcmd.exe".</summary>
-    public string ToolFileName { get; }
+    /// <summary>The shared «Инструменты» tab; every platform reads its vendor tool path from there.</summary>
+    protected ToolsTabViewModel Tools { get; }
+
+    protected string ToolPath => Tools.PathFor(_toolId);
 
     public UploadRunViewModel Run { get; }
 
@@ -72,9 +77,6 @@ public abstract partial class PlatformTabViewModel : ObservableObject
 
     [ObservableProperty]
     private string _buildFolder = string.Empty;
-
-    [ObservableProperty]
-    private string _toolPath = string.Empty;
 
     /// <summary>The password or token typed for this run. Never persisted by the settings store.</summary>
     [ObservableProperty]
@@ -105,6 +107,10 @@ public abstract partial class PlatformTabViewModel : ObservableObject
     /// <summary>Why this tab cannot run yet (a required field is empty), or null when it can.</summary>
     protected abstract string? FindMissingField();
 
+    /// <summary>Hook for tabs whose vendor tool can be fetched automatically; runs after the session opens.</summary>
+    protected virtual Task PrepareToolsAsync(ReleaseSession session, CancellationToken cancellationToken)
+        => Task.CompletedTask;
+
     /// <summary>One line for the confirmation dialog: what goes where.</summary>
     public abstract string DescribeUpload(string version);
 
@@ -128,16 +134,6 @@ public abstract partial class PlatformTabViewModel : ObservableObject
         if (picked is not null)
         {
             BuildFolder = picked;
-        }
-    }
-
-    [RelayCommand]
-    private async Task BrowseTool()
-    {
-        var picked = await _dialogs.PickFile(ToolFileName, ToolFileName).ConfigureAwait(true);
-        if (picked is not null)
-        {
-            ToolPath = picked;
         }
     }
 
@@ -208,6 +204,8 @@ public abstract partial class PlatformTabViewModel : ObservableObject
         {
             await RememberSecretAsync(typedSecret, cancellationToken).ConfigureAwait(true);
         }
+
+        await PrepareToolsAsync(_session, cancellationToken).ConfigureAwait(true);
 
         _plan = ReleaseOperations.BuildPlan(_session, [manifest.TargetName]);
 

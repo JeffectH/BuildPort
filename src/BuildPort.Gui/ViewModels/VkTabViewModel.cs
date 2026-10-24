@@ -1,4 +1,5 @@
 using BuildPort.Core.Interaction;
+using BuildPort.Core.Tools;
 using BuildPort.Gui.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,15 +10,15 @@ public sealed partial class VkTabViewModel : PlatformTabViewModel
 {
     public VkTabViewModel(
         VkTabSettings settings,
+        ToolsTabViewModel tools,
         IUiDispatcher dispatcher,
         GuiDialogs dialogs,
         IUserPrompt prompt,
         UploadRunViewModel run)
-        : base("VK", "bstool.exe", dispatcher, dialogs, prompt, run)
+        : base("VK", ToolRegistry.BsTool, tools, dispatcher, dialogs, prompt, run)
     {
         IncludeInAll = settings.Enabled;
         BuildFolder = settings.BuildFolder;
-        ToolPath = settings.BsToolPath;
         RememberSecret = settings.RememberToken;
         _assemblyFolder = settings.AssemblyFolder;
     }
@@ -38,7 +39,7 @@ public sealed partial class VkTabViewModel : PlatformTabViewModel
     }
 
     protected override PlatformManifest BuildManifest(string version, string game)
-        => ManifestFactory.CreateVk(version, game, ToSettings());
+        => ManifestFactory.CreateVk(version, game, ToSettings(), Tools.ToSettings());
 
     protected override string? FindMissingField()
     {
@@ -47,7 +48,12 @@ public sealed partial class VkTabViewModel : PlatformTabViewModel
             return UiText.BuildFolderRequired;
         }
 
-        return string.IsNullOrWhiteSpace(AssemblyFolder) ? UiText.VkAssemblyRequired : null;
+        if (string.IsNullOrWhiteSpace(AssemblyFolder))
+        {
+            return UiText.VkAssemblyRequired;
+        }
+
+        return string.IsNullOrWhiteSpace(ToolPath) ? UiText.ToolPathRequired(UiText.ToolBsTool) : null;
     }
 
     public override string DescribeUpload(string version)
@@ -59,6 +65,5 @@ public sealed partial class VkTabViewModel : PlatformTabViewModel
         BuildFolder = BuildFolder,
         AssemblyFolder = AssemblyFolder,
         RememberToken = RememberSecret,
-        BsToolPath = ToolPath,
     };
 }

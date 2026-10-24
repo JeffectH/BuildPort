@@ -37,7 +37,7 @@ public sealed partial class MainWindow : Window
             ConfirmCloseWhileBusy = () => ConfirmDialog.ShowAsync(this, UiText.ClosingWhileBusyTitle, UiText.ClosingWhileBusyMessage),
         };
 
-        var viewModel = new MainWindowViewModel(settings, new AvaloniaUiDispatcher(), dialogs, ShowUserPromptAsync);
+        var viewModel = new MainWindowViewModel(settings, new AvaloniaUiDispatcher(), dialogs, ShowUserPromptAsync, new ToolInstaller());
         viewModel.RunFinished += () => _ = SaveSettingsAsync();
 
         _viewModel = viewModel;

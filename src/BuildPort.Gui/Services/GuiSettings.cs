@@ -15,6 +15,8 @@ public sealed record GuiSettings
     /// <summary>Used only inside description/path templates ({game}); no field for it in the UI.</summary>
     public string Game { get; init; } = "My Game";
 
+    public ToolsSettings Tools { get; init; } = new();
+
     public SteamTabSettings Steam { get; init; } = new();
 
     public VkTabSettings Vk { get; init; } = new();
@@ -46,9 +48,6 @@ public sealed record SteamTabSettings
     public string Username { get; init; } = string.Empty;
 
     public bool RememberPassword { get; init; } = true;
-
-    /// <summary>Empty lets BuildPort download and cache steamcmd itself.</summary>
-    public string SteamCmdPath { get; init; } = string.Empty;
 }
 
 public sealed record VkTabSettings
@@ -61,8 +60,6 @@ public sealed record VkTabSettings
     public string AssemblyFolder { get; init; } = string.Empty;
 
     public bool RememberToken { get; init; } = true;
-
-    public string BsToolPath { get; init; } = string.Empty;
 }
 
 public sealed record RtTabSettings
@@ -75,6 +72,15 @@ public sealed record RtTabSettings
     public string ArtifactsFolder { get; init; } = string.Empty;
 
     public bool RememberToken { get; init; } = true;
+}
+
+/// <summary>Where the vendor tools live on this machine. Shared by every platform tab.</summary>
+public sealed record ToolsSettings
+{
+    /// <summary>Empty lets BuildPort download steamcmd into its own cache on the first check.</summary>
+    public string SteamCmdPath { get; init; } = string.Empty;
+
+    public string BsToolPath { get; init; } = string.Empty;
 
     public string BuildToolPath { get; init; } = string.Empty;
 }

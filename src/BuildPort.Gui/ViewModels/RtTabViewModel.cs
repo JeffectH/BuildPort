@@ -1,4 +1,5 @@
 using BuildPort.Core.Interaction;
+using BuildPort.Core.Tools;
 using BuildPort.Gui.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,15 +10,15 @@ public sealed partial class RtTabViewModel : PlatformTabViewModel
 {
     public RtTabViewModel(
         RtTabSettings settings,
+        ToolsTabViewModel tools,
         IUiDispatcher dispatcher,
         GuiDialogs dialogs,
         IUserPrompt prompt,
         UploadRunViewModel run)
-        : base("RT", "buildtool.exe", dispatcher, dialogs, prompt, run)
+        : base("RT", ToolRegistry.BuildTool, tools, dispatcher, dialogs, prompt, run)
     {
         IncludeInAll = settings.Enabled;
         BuildFolder = settings.BuildFolder;
-        ToolPath = settings.BuildToolPath;
         RememberSecret = settings.RememberToken;
         _artifactsFolder = settings.ArtifactsFolder;
     }
@@ -38,10 +39,17 @@ public sealed partial class RtTabViewModel : PlatformTabViewModel
     }
 
     protected override PlatformManifest BuildManifest(string version, string game)
-        => ManifestFactory.CreateRt(version, game, ToSettings());
+        => ManifestFactory.CreateRt(version, game, ToSettings(), Tools.ToSettings());
 
     protected override string? FindMissingField()
-        => string.IsNullOrWhiteSpace(BuildFolder) ? UiText.BuildFolderRequired : null;
+    {
+        if (string.IsNullOrWhiteSpace(BuildFolder))
+        {
+            return UiText.BuildFolderRequired;
+        }
+
+        return string.IsNullOrWhiteSpace(ToolPath) ? UiText.ToolPathRequired(UiText.ToolBuildTool) : null;
+    }
 
     public override string DescribeUpload(string version)
         => $"RTGames: v{version.Trim()}, {BuildFolder.Trim()}";
@@ -52,6 +60,5 @@ public sealed partial class RtTabViewModel : PlatformTabViewModel
         BuildFolder = BuildFolder,
         ArtifactsFolder = ArtifactsFolder,
         RememberToken = RememberSecret,
-        BuildToolPath = ToolPath,
     };
 }

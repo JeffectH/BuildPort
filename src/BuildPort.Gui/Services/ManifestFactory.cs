@@ -33,7 +33,7 @@ public static class ManifestFactory
 
     private const string ArtifactName = "build";
 
-    public static PlatformManifest CreateSteam(string version, string game, SteamTabSettings settings)
+    public static PlatformManifest CreateSteam(string version, string game, SteamTabSettings settings, ToolsSettings tools)
     {
         var credentials = new Dictionary<string, object?>
         {
@@ -49,25 +49,25 @@ public static class ManifestFactory
         };
         AddIfSet(targetSettings, "branch", settings.Branch);
         AddIfSet(targetSettings, "description", settings.Description);
-        AddIfSet(targetSettings, "steamcmd_path", settings.SteamCmdPath);
+        AddIfSet(targetSettings, "steamcmd_path", tools.SteamCmdPath);
 
         return Create("steam", SteamTargetName, SteamPasswordKey, version, game, settings.BuildFolder, targetSettings,
             description: settings.Description);
     }
 
-    public static PlatformManifest CreateVk(string version, string game, VkTabSettings settings)
+    public static PlatformManifest CreateVk(string version, string game, VkTabSettings settings, ToolsSettings tools)
     {
         var targetSettings = new Dictionary<string, object?>
         {
             ["token"] = "keystore:" + VkTokenKey,
             ["assembly_dir"] = settings.AssemblyFolder.Trim(),
         };
-        AddIfSet(targetSettings, "bstool_path", settings.BsToolPath);
+        AddIfSet(targetSettings, "bstool_path", tools.BsToolPath);
 
         return Create("vk", VkTargetName, VkTokenKey, version, game, settings.BuildFolder, targetSettings);
     }
 
-    public static PlatformManifest CreateRt(string version, string game, RtTabSettings settings)
+    public static PlatformManifest CreateRt(string version, string game, RtTabSettings settings, ToolsSettings tools)
     {
         var targetSettings = new Dictionary<string, object?>
         {
@@ -75,7 +75,7 @@ public static class ManifestFactory
             ["locale"] = "russian",
         };
         AddIfSet(targetSettings, "artifacts_dir", settings.ArtifactsFolder);
-        AddIfSet(targetSettings, "buildtool_path", settings.BuildToolPath);
+        AddIfSet(targetSettings, "buildtool_path", tools.BuildToolPath);
 
         return Create("rtgames", RtTargetName, RtTokenKey, version, game, settings.BuildFolder, targetSettings);
     }

@@ -47,13 +47,8 @@ public static class ToolRegistry
     };
 
     /// <summary>
-    /// RTGames' buildtool.exe. Its self-update mechanism (see docs/vendor-tools.md) confirms the real
-    /// download host is cdn.igrovoy.rt.ru/public/downloads/buildtool/windows (buildtool.ini's updateUrl),
-    /// but the exact archive file name served from that path was never observed, only referenced. Making
-    /// one up would mean BuildPort silently requesting a URL nobody has verified exists, so automatic
-    /// download is intentionally left unimplemented (empty Sources) until that file name is confirmed.
-    /// TODO: confirm the archive file name under https://cdn.igrovoy.rt.ru/public/downloads/buildtool/windows
-    /// and add a Sources["windows"] entry.
+    /// RTGames' buildtool. The archive is the partner portal's rolling "latest" build (buildtool.exe, bt-utils.dll
+    /// and their DLLs), so no SHA-256 is pinned: it would go stale on the vendor's next release.
     /// </summary>
     public static readonly ToolDefinition BuildToolDefinition = new()
     {
@@ -61,23 +56,42 @@ public static class ToolRegistry
         DisplayName = "RTGames BuildTool",
         ExecutableFileName = "buildtool.exe",
         RelativeExecutablePath = "buildtool.exe",
-        Sources = new Dictionary<string, ToolSource>(StringComparer.OrdinalIgnoreCase),
+        Sources = new Dictionary<string, ToolSource>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["windows"] = new ToolSource
+            {
+                Url = "https://cdn.igrovoy.rt.ru/public/downloads/buildtool/windows/buildtool-latest.zip",
+                ArchiveKind = ToolArchiveKind.Zip,
+                ExpectedSha256 = null,
+            },
+        },
         ManualInstallHint =
-            "Download BuildTool from your RTGames partner account (see cdn.igrovoy.rt.ru/public/downloads/" +
-            "buildtool/windows in buildtool.ini) and set buildtool_path on the rtgames target in the manifest to buildtool.exe.",
+            "Download BuildTool from your RTGames partner account and set buildtool_path on the rtgames target " +
+            "in the manifest to buildtool.exe.",
     };
 
-    /// <summary>VK Play's bstool.exe is handed to partners directly; there is no public download URL.</summary>
+    /// <summary>
+    /// VK Play's bstool.exe ships inside the GameCenter "guptools" archive (with its DLLs). The URL is a rolling
+    /// latest build, so no SHA-256 is pinned.
+    /// </summary>
     public static readonly ToolDefinition BsToolDefinition = new()
     {
         Id = BsTool,
         DisplayName = "VK Play bstool",
         ExecutableFileName = "bstool.exe",
         RelativeExecutablePath = "bstool.exe",
-        Sources = new Dictionary<string, ToolSource>(StringComparer.OrdinalIgnoreCase),
+        Sources = new Dictionary<string, ToolSource>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["windows"] = new ToolSource
+            {
+                Url = "https://static.gc.vkplay.ru/guptools/win64.zip",
+                ArchiveKind = ToolArchiveKind.Zip,
+                ExpectedSha256 = null,
+            },
+        },
         ManualInstallHint =
-            "bstool has no public download - it is distributed to VK Play partners directly. Get it from " +
-            "your VK Play GameCenter partner account and set bstool_path on the vk target in the manifest to bstool.exe.",
+            "Download bstool from your VK Play GameCenter partner account and set bstool_path on the vk target " +
+            "in the manifest to bstool.exe.",
     };
 
     public static readonly IReadOnlyDictionary<string, ToolDefinition> All =

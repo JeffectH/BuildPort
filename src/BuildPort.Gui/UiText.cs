@@ -11,7 +11,20 @@ public static class UiText
 
     public const string BuildFolderLabel = "Папка билда:";
     public const string BrowseButton = "Обзор…";
-    public const string ToolPathHint = "Пусто — найти автоматически";
+    public const string ToolsTabTitle = "ИНСТРУМЕНТЫ";
+    public const string ToolsIntro =
+        "Программы площадок, которыми BuildPort загружает билды. Укажите путь к готовой или нажмите «Установить» и выберите папку: программа скачается в её подпапку, а путь подставится сам.";
+    public const string InstallButton = "Установить";
+    public const string ToolFound = "найден";
+    public const string ToolNotFound = "не найден";
+    public const string ToolDownloading = "Скачиваю и распаковываю…";
+    public const string ToolInstalled = "Установлено в";
+    public const string ToolSteamCmd = "steamcmd (Steam)";
+    public const string ToolBsTool = "bstool (VK Play)";
+    public const string ToolBuildTool = "buildtool (RTGames)";
+    public const string ToolSourceLabel = "Источник:";
+    public static string ToolPathRequired(string toolLabel) => $"Не указан путь к инструменту «{toolLabel}». Задайте его на вкладке «Инструменты».";
+    public const string SteamCmdDownloading = "steamcmd не найден, скачиваю с сайта Valve…";
 
     public const string SteamAppLabel = "Приложение:";
     public const string SteamPlatformLabel = "Платформа:";
@@ -22,21 +35,19 @@ public static class UiText
     public const string SteamDescriptionLabel = "Описание билда:";
     public const string SteamUsernameLabel = "Логин Steam:";
     public const string SteamPasswordLabel = "Пароль Steam:";
-    public const string SteamCmdLabel = "steamcmd.exe:";
 
     public const string VkAssemblyLabel = "Папка Assembly:";
     public const string VkTokenLabel = "Токен VK Play:";
-    public const string VkBsToolLabel = "bstool.exe:";
     public const string VkTokenWarning =
         "bstool принимает токен в командной строке: его видно в списке процессов, а сам bstool пишет команду в свой main.log.";
 
     public const string RtArtifactsLabel = "Папка артефактов:";
     public const string RtArtifactsHint = "Вне папки билда. Пусто — папка BuildPort";
     public const string RtTokenLabel = "Токен RTGames:";
-    public const string RtBuildToolLabel = "buildtool.exe:";
 
     public const string RememberSecret = "Запомнить";
     public const string SecretHint = "Пусто — взять сохранённое значение";
+    public const string SecretHintShort = "или сохранённый";
 
     public const string ValidateButton = "Проверить";
     public const string UploadButton = "Загрузить";

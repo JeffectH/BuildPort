@@ -1,4 +1,7 @@
+using BuildPort.Core.Diagnostics;
+using BuildPort.Core.Hosting;
 using BuildPort.Core.Interaction;
+using BuildPort.Core.Tools;
 using BuildPort.Gui.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -8,15 +11,15 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
 {
     public SteamTabViewModel(
         SteamTabSettings settings,
+        ToolsTabViewModel tools,
         IUiDispatcher dispatcher,
         GuiDialogs dialogs,
         IUserPrompt prompt,
         UploadRunViewModel run)
-        : base("Steam", "steamcmd.exe", dispatcher, dialogs, prompt, run)
+        : base("Steam", ToolRegistry.SteamCmd, tools, dispatcher, dialogs, prompt, run)
     {
         IncludeInAll = settings.Enabled;
         BuildFolder = settings.BuildFolder;
-        ToolPath = settings.SteamCmdPath;
         RememberSecret = settings.RememberPassword;
 
         // Assign the backing fields so the variant callbacks do not overwrite saved (possibly edited) IDs.
@@ -73,8 +76,25 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
         }
     }
 
+    /// <summary>
+    /// Only steamcmd has a public download. The engine reports "not found" instead of fetching it,
+    /// so with no path set we install it here, before the check runs.
+    /// </summary>
+    protected override async Task PrepareToolsAsync(ReleaseSession session, CancellationToken cancellationToken)
+    {
+        if (!string.IsNullOrWhiteSpace(ToolPath)
+            || await session.Tools.IsInstalledAsync(ToolRegistry.SteamCmd, cancellationToken).ConfigureAwait(true))
+        {
+            return;
+        }
+
+        AppendLogLine(LogLevel.Info, UiText.SteamCmdDownloading);
+        var path = await session.Tools.GetToolPathAsync(ToolRegistry.SteamCmd, cancellationToken).ConfigureAwait(true);
+        AppendLogLine(LogLevel.Info, $"steamcmd: {path}");
+    }
+
     protected override PlatformManifest BuildManifest(string version, string game)
-        => ManifestFactory.CreateSteam(version, game, ToSettings());
+        => ManifestFactory.CreateSteam(version, game, ToSettings(), Tools.ToSettings());
 
     protected override string? FindMissingField()
     {
@@ -108,6 +128,5 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
         Description = Description,
         Username = Username,
         RememberPassword = RememberSecret,
-        SteamCmdPath = ToolPath,
     };
 }

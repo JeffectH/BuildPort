@@ -23,7 +23,8 @@ public sealed class PlatformTabViewModelTests
             settings ?? new GuiSettings(),
             new SynchronousUiDispatcher(),
             Dialogs(),
-            (_, _) => Task.FromResult<string?>(null));
+            (_, _) => Task.FromResult<string?>(null),
+            new FakeToolInstaller());
 
     [Fact]
     public void WhileBusy_ValidateAndUploadAreNotExecutable_CancelIs()
@@ -148,6 +149,12 @@ public sealed class PlatformTabViewModelTests
 
         Assert.Equal("3000", tab.AppId);
         Assert.Equal("3001", tab.DepotId);
+    }
+
+    private sealed class FakeToolInstaller : IToolInstaller
+    {
+        public Task<ToolInstallResult> InstallAsync(string toolId, string parentDirectory, CancellationToken cancellationToken)
+            => throw new NotSupportedException();
     }
 
     private sealed class RecordingHost : IRunHost

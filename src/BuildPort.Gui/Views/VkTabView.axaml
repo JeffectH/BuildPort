@@ -7,7 +7,7 @@
              x:DataType="vm:VkTabViewModel">
   <Grid RowDefinitions="Auto,*" Margin="12">
 
-    <Grid Grid.Row="0" ColumnDefinitions="140,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+    <Grid Grid.Row="0" ColumnDefinitions="140,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
 
       <TextBlock Grid.Row="0" Text="{x:Static local:UiText.BuildFolderLabel}" VerticalAlignment="Center" />
       <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding BuildFolder}" Margin="0,4" />
@@ -21,11 +21,8 @@
       <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SecretValue}" PasswordChar="●" PlaceholderText="{x:Static local:UiText.SecretHint}" Margin="0,4" />
       <CheckBox Grid.Row="2" Grid.Column="2" Content="{x:Static local:UiText.RememberSecret}" IsChecked="{Binding RememberSecret}" Margin="8,4,0,4" />
 
-      <TextBlock Grid.Row="3" Text="{x:Static local:UiText.VkBsToolLabel}" VerticalAlignment="Center" />
-      <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding ToolPath}" PlaceholderText="{x:Static local:UiText.ToolPathHint}" Margin="0,4" />
-      <Button Grid.Row="3" Grid.Column="2" Content="{x:Static local:UiText.BrowseButton}" Command="{Binding BrowseToolCommand}" Margin="8,4,0,4" />
 
-      <TextBlock Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" Text="{x:Static local:UiText.VkTokenWarning}"
+      <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Text="{x:Static local:UiText.VkTokenWarning}"
                  Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" Margin="0,4" />
 
     </Grid>
