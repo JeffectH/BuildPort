@@ -30,7 +30,6 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
         _depotId = string.IsNullOrWhiteSpace(settings.DepotId) ? defaults.DepotId : settings.DepotId;
 
         _branch = settings.Branch;
-        _description = settings.Description;
         _username = settings.Username;
     }
 
@@ -52,9 +51,6 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
 
     [ObservableProperty]
     private string _branch;
-
-    [ObservableProperty]
-    private string _description;
 
     [ObservableProperty]
     private string _username;
@@ -93,8 +89,8 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
         AppendLogLine(LogLevel.Info, $"steamcmd: {path}");
     }
 
-    protected override PlatformManifest BuildManifest(string version, string game)
-        => ManifestFactory.CreateSteam(version, game, ToSettings(), Tools.ToSettings());
+    protected override PlatformManifest BuildManifest(ReleaseInfo release)
+        => ManifestFactory.CreateSteam(release, ToSettings(), Tools.ToSettings());
 
     protected override string? FindMissingField()
     {
@@ -125,7 +121,6 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
         AppId = AppId,
         DepotId = DepotId,
         Branch = Branch,
-        Description = Description,
         Username = Username,
         RememberPassword = RememberSecret,
     };

@@ -102,10 +102,20 @@ public abstract partial class PlatformTabViewModel : ObservableObject
     /// <summary>Tokens are pasted and often carry a stray newline; a Steam password may not be altered.</summary>
     protected virtual bool TrimSecret => true;
 
-    protected abstract PlatformManifest BuildManifest(string version, string game);
+    protected abstract PlatformManifest BuildManifest(ReleaseInfo release);
 
     /// <summary>Why this tab cannot run yet (a required field is empty), or null when it can.</summary>
     protected abstract string? FindMissingField();
+
+    private static string? FindReleaseProblem(ReleaseInfo release)
+    {
+        if (string.IsNullOrWhiteSpace(release.Version))
+        {
+            return UiText.VersionRequired;
+        }
+
+        return release.TryRenderDescription(out var text) ? null : $"{UiText.DescriptionInvalid} {text}";
+    }
 
     /// <summary>Hook for tabs whose vendor tool can be fetched automatically; runs after the session opens.</summary>
     protected virtual Task PrepareToolsAsync(ReleaseSession session, CancellationToken cancellationToken)
@@ -139,6 +149,52 @@ public abstract partial class PlatformTabViewModel : ObservableObject
 
     protected Task<string?> PickFolderAsync(string current) => _dialogs.PickFolder(current);
 
+    /// <summary>
+    /// Creates a helper folder (assembly, artifacts). A path already typed is created as is. Otherwise, when the
+    /// build folder exists, the folder is created right next to it with no dialog; when it does not, the user is
+    /// asked where. Returns the folder to put in the field, or null when cancelled or failed (failures go to the
+    /// tab log).
+    /// </summary>
+    protected async Task<string?> CreateFolderAsync(string current, string defaultName)
+    {
+        var target = current.Trim();
+        if (target.Length == 0)
+        {
+            var buildFolder = BuildFolder.Trim().TrimEnd('\\', '/');
+            var beside = buildFolder.Length > 0 && Directory.Exists(buildFolder) ? Path.GetDirectoryName(buildFolder) : null;
+            if (!string.IsNullOrEmpty(beside))
+            {
+                target = Path.Combine(beside, defaultName);
+            }
+            else
+            {
+                var start = buildFolder.Length > 0 ? Path.GetDirectoryName(buildFolder) ?? string.Empty : string.Empty;
+                var parent = await _dialogs.PickFolder(start).ConfigureAwait(true);
+                if (parent is null)
+                {
+                    return null;
+                }
+
+                target = Path.Combine(parent, defaultName);
+            }
+        }
+
+        try
+        {
+            var existed = Directory.Exists(target);
+            Directory.CreateDirectory(target);
+            AppendLogLine(LogLevel.Info, $"{(existed ? UiText.FolderAlreadyExists : UiText.FolderCreated)} {target}");
+            return target;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // A bad path typed by the user: say so on the tab rather than failing silently.
+            AppendLogLine(LogLevel.Error, $"{UiText.FolderCreateFailed} {target}: {ex.Message}");
+            SetResult(ReleaseResultKind.BlockedByPreflight, $"{UiText.FolderCreateFailed} {ex.Message}");
+            return null;
+        }
+    }
+
     /// <summary>Called by the host before a run; returns the token that cancels it.</summary>
     public CancellationToken BeginOperation()
     {
@@ -168,12 +224,12 @@ public abstract partial class PlatformTabViewModel : ObservableObject
     /// Builds a fresh session for this tab and runs the engine's preflight (build checks, tool, credentials).
     /// Returns true when an upload could start.
     /// </summary>
-    public async Task<bool> CheckAsync(string version, string game, CancellationToken cancellationToken)
+    public async Task<bool> CheckAsync(ReleaseInfo release, CancellationToken cancellationToken)
     {
         Run.ResetForRun();
         Run.ApplyChecking();
 
-        var problem = string.IsNullOrWhiteSpace(version) ? UiText.VersionRequired : FindMissingField();
+        var problem = FindReleaseProblem(release) ?? FindMissingField();
         if (problem is not null)
         {
             Run.Status = TargetStatusDisplay.PreflightFailed;
@@ -183,7 +239,7 @@ public abstract partial class PlatformTabViewModel : ObservableObject
             return false;
         }
 
-        var manifest = BuildManifest(version, game);
+        var manifest = BuildManifest(release);
         var typedSecret = TrimSecret ? SecretValue.Trim() : SecretValue;
 
         // A typed value is always usable for this run; "remember" only additionally persists it.

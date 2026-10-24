@@ -73,7 +73,7 @@ public sealed class PlatformTabViewModelTests
         var tab = CreateMain().Rt;
         tab.BuildFolder = @"C:\anything";
 
-        var ok = await tab.CheckAsync("  ", "game", CancellationToken.None);
+        var ok = await tab.CheckAsync(new ReleaseInfo("  ", "d", "game"), CancellationToken.None);
 
         Assert.False(ok);
         Assert.Equal(TargetStatusDisplay.PreflightFailed, tab.Run.Status);
@@ -86,10 +86,38 @@ public sealed class PlatformTabViewModelTests
     {
         var tab = CreateMain().Vk;
 
-        var ok = await tab.CheckAsync("1.0", "game", CancellationToken.None);
+        var ok = await tab.CheckAsync(new ReleaseInfo("1.0", "d", "game"), CancellationToken.None);
 
         Assert.False(ok);
         Assert.Contains(UiText.BuildFolderRequired, tab.Run.Message);
+    }
+
+    [Fact]
+    public async Task Check_WithBrokenDescriptionTemplate_FailsAndSaysWhy()
+    {
+        var tab = CreateMain().Steam;
+        tab.BuildFolder = "anything";
+        tab.Username = "u";
+
+        var ok = await tab.CheckAsync(new ReleaseInfo("1.0", "oops {version", "game"), CancellationToken.None);
+
+        Assert.False(ok);
+        Assert.Contains(UiText.DescriptionInvalid, tab.Run.Message);
+    }
+
+    [Fact]
+    public void FinalDescription_FollowsVersionAndTemplate_AndShowsTemplateErrors()
+    {
+        var main = CreateMain();
+        main.Version = "0.8.26";
+        main.Description = "Update build to v{version}";
+        Assert.Equal("Update build to v0.8.26", main.FinalDescription);
+
+        main.Version = "0.9";
+        Assert.Equal("Update build to v0.9", main.FinalDescription);
+
+        main.Description = "bad {";
+        Assert.StartsWith(UiText.DescriptionInvalid, main.FinalDescription);
     }
 
     [Fact]

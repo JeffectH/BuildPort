@@ -5,12 +5,20 @@ public static class UiText
     public const string AppTitle = "BuildPort";
 
     public const string VersionLabel = "Версия:";
+    public const string DescriptionLabel = "Описание:";
+    public const string DescriptionHint = "Общее для всех площадок. {version} и {game} подставятся сами";
+    public const string FinalDescriptionLabel = "Уйдёт:";
+    public const string DescriptionInvalid = "Ошибка в описании:";
     public const string UploadAllButton = "Всё сразу";
     public const string CancelAllButton = "Отменить всё";
     public const string IncludeInAll = "Включить в «Всё сразу»";
 
     public const string BuildFolderLabel = "Папка билда:";
     public const string BrowseButton = "Обзор…";
+    public const string CreateButton = "Создать";
+    public const string FolderCreated = "Создана папка:";
+    public const string FolderAlreadyExists = "Папка уже существует:";
+    public const string FolderCreateFailed = "Не удалось создать папку.";
     public const string ToolsTabTitle = "ИНСТРУМЕНТЫ";
     public const string ToolsIntro =
         "Программы площадок, которыми BuildPort загружает билды. Укажите путь к готовой или нажмите «Установить» и выберите папку: программа скачается в её подпапку, а путь подставится сам.";
@@ -31,8 +39,7 @@ public static class UiText
     public const string SteamAppIdLabel = "App ID:";
     public const string SteamDepotIdLabel = "Depot ID:";
     public const string SteamBranchLabel = "Ветка (SetLive):";
-    public const string SteamBranchHint = "Пусто — залить без публикации на ветку";
-    public const string SteamDescriptionLabel = "Описание билда:";
+    public const string SteamBranchHint = "Пусто — билд загрузится, но на ветке не появится";
     public const string SteamUsernameLabel = "Логин Steam:";
     public const string SteamPasswordLabel = "Пароль Steam:";
 

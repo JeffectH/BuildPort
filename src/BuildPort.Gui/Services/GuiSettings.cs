@@ -15,6 +15,9 @@ public sealed record GuiSettings
     /// <summary>Used only inside description/path templates ({game}); no field for it in the UI.</summary>
     public string Game { get; init; } = "My Game";
 
+    /// <summary>Build description shared by every platform; {version} and {game} are filled in.</summary>
+    public string Description { get; init; } = "Update build to v{version}";
+
     public ToolsSettings Tools { get; init; } = new();
 
     public SteamTabSettings Steam { get; init; } = new();
@@ -42,8 +45,6 @@ public sealed record SteamTabSettings
 
     /// <summary>Steam branch to set live. Empty uploads the build without setting it live.</summary>
     public string Branch { get; init; } = string.Empty;
-
-    public string Description { get; init; } = "Update build to v{version}";
 
     public string Username { get; init; } = string.Empty;
 

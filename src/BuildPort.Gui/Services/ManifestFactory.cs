@@ -2,6 +2,25 @@ using BuildPort.Core.Manifest;
 
 namespace BuildPort.Gui.Services;
 
+/// <summary>What is being released, the same for every platform.</summary>
+public sealed record ReleaseInfo(string Version, string Description, string Game)
+{
+    /// <summary>The description as the stores will see it, or the template error when it cannot be rendered.</summary>
+    public bool TryRenderDescription(out string text)
+    {
+        try
+        {
+            text = TemplateRenderer.ForTarget(Version.Trim(), Game, ManifestFactory.SteamTargetName).Render(Description);
+            return true;
+        }
+        catch (FormatException ex)
+        {
+            text = ex.Message;
+            return false;
+        }
+    }
+}
+
 /// <summary>One platform's in-memory release, built from the form on its tab.</summary>
 public sealed record PlatformManifest
 {
@@ -33,7 +52,7 @@ public static class ManifestFactory
 
     private const string ArtifactName = "build";
 
-    public static PlatformManifest CreateSteam(string version, string game, SteamTabSettings settings, ToolsSettings tools)
+    public static PlatformManifest CreateSteam(ReleaseInfo release, SteamTabSettings settings, ToolsSettings tools)
     {
         var credentials = new Dictionary<string, object?>
         {
@@ -48,14 +67,12 @@ public static class ManifestFactory
             ["credentials"] = credentials,
         };
         AddIfSet(targetSettings, "branch", settings.Branch);
-        AddIfSet(targetSettings, "description", settings.Description);
         AddIfSet(targetSettings, "steamcmd_path", tools.SteamCmdPath);
 
-        return Create("steam", SteamTargetName, SteamPasswordKey, version, game, settings.BuildFolder, targetSettings,
-            description: settings.Description);
+        return Create("steam", SteamTargetName, SteamPasswordKey, release, settings.BuildFolder, targetSettings);
     }
 
-    public static PlatformManifest CreateVk(string version, string game, VkTabSettings settings, ToolsSettings tools)
+    public static PlatformManifest CreateVk(ReleaseInfo release, VkTabSettings settings, ToolsSettings tools)
     {
         var targetSettings = new Dictionary<string, object?>
         {
@@ -64,10 +81,10 @@ public static class ManifestFactory
         };
         AddIfSet(targetSettings, "bstool_path", tools.BsToolPath);
 
-        return Create("vk", VkTargetName, VkTokenKey, version, game, settings.BuildFolder, targetSettings);
+        return Create("vk", VkTargetName, VkTokenKey, release, settings.BuildFolder, targetSettings);
     }
 
-    public static PlatformManifest CreateRt(string version, string game, RtTabSettings settings, ToolsSettings tools)
+    public static PlatformManifest CreateRt(ReleaseInfo release, RtTabSettings settings, ToolsSettings tools)
     {
         var targetSettings = new Dictionary<string, object?>
         {
@@ -77,7 +94,7 @@ public static class ManifestFactory
         AddIfSet(targetSettings, "artifacts_dir", settings.ArtifactsFolder);
         AddIfSet(targetSettings, "buildtool_path", tools.BuildToolPath);
 
-        return Create("rtgames", RtTargetName, RtTokenKey, version, game, settings.BuildFolder, targetSettings);
+        return Create("rtgames", RtTargetName, RtTokenKey, release, settings.BuildFolder, targetSettings);
     }
 
     public static string WorkManifestPath(string platform)
@@ -90,17 +107,15 @@ public static class ManifestFactory
         string type,
         string targetName,
         string secretKey,
-        string version,
-        string game,
+        ReleaseInfo release,
         string buildFolder,
-        Dictionary<string, object?> targetSettings,
-        string description = "")
+        Dictionary<string, object?> targetSettings)
     {
         var manifest = new ReleaseManifest
         {
-            Version = version.Trim(),
-            Game = game,
-            Description = description,
+            Version = release.Version.Trim(),
+            Game = release.Game,
+            Description = release.Description,
             Artifacts = new Dictionary<string, ArtifactDefinition>
             {
                 [ArtifactName] = new ArtifactDefinition

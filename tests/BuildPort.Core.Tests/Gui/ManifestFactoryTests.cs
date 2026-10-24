@@ -7,6 +7,8 @@ namespace BuildPort.Core.Tests.Gui;
 
 public sealed class ManifestFactoryTests
 {
+    private static readonly ReleaseInfo Release = new("0.8.26", "Update build to v{version}", "Game");
+
     [Fact]
     public void CreateSteam_BuildsOneDirectoryArtifactAndOneSteamTarget()
     {
@@ -20,7 +22,7 @@ public sealed class ManifestFactoryTests
         };
         var tools = new ToolsSettings { SteamCmdPath = @"C:\tools\steamcmd.exe" };
 
-        var created = ManifestFactory.CreateSteam("0.8.26", "Game", settings, tools);
+        var created = ManifestFactory.CreateSteam(Release, settings, tools);
 
         var artifact = Assert.Single(created.Manifest.Artifacts).Value;
         Assert.Equal(ArtifactKind.Directory, artifact.Kind);
@@ -43,9 +45,8 @@ public sealed class ManifestFactoryTests
     public void CreateSteam_EmptyOptionalFields_AreOmitted()
     {
         var created = ManifestFactory.CreateSteam(
-            "1.0",
-            "Game",
-            new SteamTabSettings { BuildFolder = "x", AppId = "1", DepotId = "2", Username = "u", Description = string.Empty },
+            new ReleaseInfo("1.0", string.Empty, "Game"),
+            new SteamTabSettings { BuildFolder = "x", AppId = "1", DepotId = "2", Username = "u" },
             new ToolsSettings());
 
         var settings = Assert.Single(created.Manifest.Targets).Settings;
@@ -55,11 +56,41 @@ public sealed class ManifestFactoryTests
     }
 
     [Fact]
+    public void SharedDescription_ReachesTheManifestOfEveryPlatform()
+    {
+        var steam = ManifestFactory.CreateSteam(Release, new SteamTabSettings { BuildFolder = "x", AppId = "1", DepotId = "2", Username = "u" }, new ToolsSettings());
+        var vk = ManifestFactory.CreateVk(Release, new VkTabSettings { BuildFolder = "x", AssemblyFolder = "y" }, new ToolsSettings());
+        var rt = ManifestFactory.CreateRt(Release, new RtTabSettings { BuildFolder = "x" }, new ToolsSettings());
+
+        Assert.All([steam, vk, rt], created => Assert.Equal("Update build to v{version}", created.Manifest.Description));
+    }
+
+    [Theory]
+    [InlineData("Update build to v{version}", "0.8.26", true, "Update build to v0.8.26")]
+    [InlineData("{game} {version}", "1.0", true, "Game 1.0")]
+    [InlineData("literal {{braces}}", "1.0", true, "literal {braces}")]
+    [InlineData("broken {version", "1.0", false, null)]
+    [InlineData("unknown {nope}", "1.0", false, null)]
+    public void RenderDescription_FillsPlaceholders_OrReportsTheTemplateError(string template, string version, bool ok, string? expected)
+    {
+        var rendered = new ReleaseInfo(version, template, "Game").TryRenderDescription(out var text);
+
+        Assert.Equal(ok, rendered);
+        if (expected is not null)
+        {
+            Assert.Equal(expected, text);
+        }
+        else
+        {
+            Assert.False(string.IsNullOrWhiteSpace(text));
+        }
+    }
+
+    [Fact]
     public void CreateVk_UsesKeystoreTokenReferenceAndAssemblyFolder()
     {
         var created = ManifestFactory.CreateVk(
-            "0.8.26",
-            "Game",
+            Release,
             new VkTabSettings { BuildFolder = @"C:\b\vk", AssemblyFolder = @"C:\b\assembly" },
             new ToolsSettings { BsToolPath = @"C:\t\bstool.exe" });
 
@@ -74,8 +105,7 @@ public sealed class ManifestFactoryTests
     public void CreateRt_DefaultsToRussianLocaleAndKeystoreToken()
     {
         var created = ManifestFactory.CreateRt(
-            "0.8.26",
-            "Game",
+            Release,
             new RtTabSettings { BuildFolder = @"C:\b\rt", ArtifactsFolder = @"C:\b\art" },
             new ToolsSettings { BuildToolPath = @"C:\t\buildtool.exe" });
 
@@ -95,9 +125,9 @@ public sealed class ManifestFactoryTests
     {
         var created = platform switch
         {
-            "steam" => ManifestFactory.CreateSteam("1", "g", new SteamTabSettings { BuildFolder = "x", AppId = "1", DepotId = "2", Username = "u" }, new ToolsSettings()),
-            "vk" => ManifestFactory.CreateVk("1", "g", new VkTabSettings { BuildFolder = "x", AssemblyFolder = "y" }, new ToolsSettings()),
-            _ => ManifestFactory.CreateRt("1", "g", new RtTabSettings { BuildFolder = "x" }, new ToolsSettings()),
+            "steam" => ManifestFactory.CreateSteam(Release, new SteamTabSettings { BuildFolder = "x", AppId = "1", DepotId = "2", Username = "u" }, new ToolsSettings()),
+            "vk" => ManifestFactory.CreateVk(Release, new VkTabSettings { BuildFolder = "x", AssemblyFolder = "y" }, new ToolsSettings()),
+            _ => ManifestFactory.CreateRt(Release, new RtTabSettings { BuildFolder = "x" }, new ToolsSettings()),
         };
 
         Assert.True(SecretRef.TryParse("keystore:" + created.SecretKey, out var secretRef, out _));

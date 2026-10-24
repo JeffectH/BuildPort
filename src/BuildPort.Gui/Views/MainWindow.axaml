@@ -7,7 +7,7 @@
         x:DataType="vm:MainWindowViewModel"
         Title="{x:Static local:UiText.AppTitle}"
         Width="1100" Height="760" MinWidth="820" MinHeight="620">
-  <Grid RowDefinitions="Auto,Auto,*,Auto">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
 
     <Border Grid.Row="0" Background="IndianRed" Padding="8" IsVisible="{Binding HasUnhandledError}">
       <Grid ColumnDefinitions="*,Auto">
@@ -16,14 +16,20 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1" ColumnDefinitions="Auto,200,*,Auto,Auto" Margin="12,12,12,0">
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,130,Auto,*,Auto,Auto" RowDefinitions="Auto,Auto" Margin="12,12,12,0">
       <TextBlock Grid.Column="0" Text="{x:Static local:UiText.VersionLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
       <TextBox Grid.Column="1" Text="{Binding Version}" />
-      <Button Grid.Column="3" Content="{x:Static local:UiText.UploadAllButton}" Command="{Binding UploadAllCommand}" Margin="8,0,0,0" />
-      <Button Grid.Column="4" Content="{x:Static local:UiText.CancelAllButton}" Command="{Binding CancelAllCommand}" Margin="8,0,0,0" />
+      <TextBlock Grid.Column="2" Text="{x:Static local:UiText.DescriptionLabel}" VerticalAlignment="Center" Margin="16,0,8,0" />
+      <TextBox Grid.Column="3" Text="{Binding Description}" PlaceholderText="{x:Static local:UiText.DescriptionHint}" />
+      <Button Grid.Column="4" Content="{x:Static local:UiText.UploadAllButton}" Command="{Binding UploadAllCommand}" Margin="8,0,0,0" />
+      <Button Grid.Column="5" Content="{x:Static local:UiText.CancelAllButton}" Command="{Binding CancelAllCommand}" Margin="8,0,0,0" />
+
+      <TextBlock Grid.Row="1" Grid.Column="2" Text="{x:Static local:UiText.FinalDescriptionLabel}" VerticalAlignment="Center" Margin="16,6,8,0" />
+      <TextBox Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="3" Text="{Binding FinalDescription, Mode=OneWay}" IsReadOnly="True" Focusable="False"
+               Foreground="{StaticResource MutedTextBrush}" Margin="0,6,0,0" />
     </Grid>
 
-    <TabControl Grid.Row="2" TabStripPlacement="Left" Margin="0,8,0,0">
+    <TabControl Grid.Row="3" TabStripPlacement="Left" Margin="0,8,0,0">
       <TabItem Header="STEAM" FontSize="16">
         <views:SteamTabView DataContext="{Binding Steam}" />
       </TabItem>
@@ -38,7 +44,7 @@
       </TabItem>
     </TabControl>
 
-    <Border Grid.Row="3" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+    <Border Grid.Row="4" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
             BorderThickness="0,1,0,0" Padding="12,8" IsVisible="{Binding HasActiveRuns}">
       <ScrollViewer MaxHeight="150">
         <ItemsControl ItemsSource="{Binding ActiveRuns}">

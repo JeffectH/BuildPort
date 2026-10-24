@@ -23,6 +23,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
         _dialogs = dialogs;
         _game = settings.Game;
         _version = settings.Version;
+        _description = settings.Description;
 
         var prompt = new GuiUserPrompt(showUserPrompt);
         Tools = new ToolsTabViewModel(settings.Tools, dialogs, toolInstaller);
@@ -54,7 +55,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
     public bool HasActiveRuns => ActiveRuns.Count > 0;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FinalDescription))]
     private string _version;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FinalDescription))]
+    private string _description;
+
+    /// <summary>The description exactly as it will be sent, shown read-only so a typo in the template is visible.</summary>
+    public string FinalDescription
+        => new ReleaseInfo(Version, Description, _game).TryRenderDescription(out var text)
+            ? text
+            : $"{UiText.DescriptionInvalid} {text}";
 
     [ObservableProperty]
     private string _unhandledErrorMessage = string.Empty;
@@ -91,6 +103,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
         WindowWidth = windowWidth,
         WindowHeight = windowHeight,
         Version = Version,
+        Description = Description,
         Game = _game,
         Tools = Tools.ToSettings(),
         Steam = Steam.ToSettings(),
@@ -125,7 +138,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
             return;
         }
 
-        var version = Version;
+        var release = new ReleaseInfo(Version, Description, _game);
         var tokens = new Dictionary<PlatformTabViewModel, CancellationToken>();
         foreach (var tab in tabs)
         {
@@ -135,7 +148,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
 
         try
         {
-            var checks = await Task.WhenAll(tabs.Select(t => GuardAsync(t, async () => await t.CheckAsync(version, _game, tokens[t]).ConfigureAwait(true), false)))
+            var checks = await Task.WhenAll(tabs.Select(t => GuardAsync(t, async () => await t.CheckAsync(release, tokens[t]).ConfigureAwait(true), false)))
                 .ConfigureAwait(true);
 
             if (!upload || checks.Any(ok => !ok))
@@ -143,7 +156,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
                 return;
             }
 
-            var confirmed = await _dialogs.ConfirmUpload(tabs.Select(t => t.DescribeUpload(version)).ToList()).ConfigureAwait(true);
+            var confirmed = await _dialogs.ConfirmUpload(tabs.Select(t => t.DescribeUpload(release.Version)).ToList()).ConfigureAwait(true);
             if (!confirmed)
             {
                 return;

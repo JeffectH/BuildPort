@@ -38,8 +38,18 @@ public sealed partial class RtTabViewModel : PlatformTabViewModel
         }
     }
 
-    protected override PlatformManifest BuildManifest(string version, string game)
-        => ManifestFactory.CreateRt(version, game, ToSettings(), Tools.ToSettings());
+    [RelayCommand]
+    private async Task CreateArtifactsFolder()
+    {
+        var created = await CreateFolderAsync(ArtifactsFolder, "BuildToolArtifacts").ConfigureAwait(true);
+        if (created is not null)
+        {
+            ArtifactsFolder = created;
+        }
+    }
+
+    protected override PlatformManifest BuildManifest(ReleaseInfo release)
+        => ManifestFactory.CreateRt(release, ToSettings(), Tools.ToSettings());
 
     protected override string? FindMissingField()
     {

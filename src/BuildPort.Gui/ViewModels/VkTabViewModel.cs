@@ -38,8 +38,18 @@ public sealed partial class VkTabViewModel : PlatformTabViewModel
         }
     }
 
-    protected override PlatformManifest BuildManifest(string version, string game)
-        => ManifestFactory.CreateVk(version, game, ToSettings(), Tools.ToSettings());
+    [RelayCommand]
+    private async Task CreateAssemblyFolder()
+    {
+        var created = await CreateFolderAsync(AssemblyFolder, "Assembly").ConfigureAwait(true);
+        if (created is not null)
+        {
+            AssemblyFolder = created;
+        }
+    }
+
+    protected override PlatformManifest BuildManifest(ReleaseInfo release)
+        => ManifestFactory.CreateVk(release, ToSettings(), Tools.ToSettings());
 
     protected override string? FindMissingField()
     {
