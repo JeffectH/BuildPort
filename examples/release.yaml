@@ -23,7 +23,7 @@ artifacts:
   # a VK Play build links a different SDK than a Steam build, so one folder cannot serve both.
   windows_build:
     type: directory
-    path: "build/windows" # relative to the directory BuildPort is run from
+    path: "build/windows" # relative to the folder this manifest lives in
 
   vk_build:
     type: directory

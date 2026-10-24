@@ -6,7 +6,7 @@ BuildPort publishes a game build to Steam, VK Play, RTGames, Yandex.Disk, Google
 server from a single release manifest — with the version defined in exactly one place and no secret
 ever written to disk in the clear.
 
-> Status: early development. The core and the cloud/server targets land first; the store targets follow.
+> Status: early development. Every target is implemented; the store targets have not yet been run against live stores.
 
 ## Why
 
@@ -53,6 +53,23 @@ buildport publish --dry-run       # print the exact plan and the exact commands,
 buildport publish                 # preflight everything, then upload
 buildport publish --retry-failed  # re-run only what failed
 ```
+
+## Desktop app
+
+```bash
+dotnet run --project src/BuildPort.Gui
+```
+
+One window, three tabs:
+
+- **Релиз** — open a manifest, edit the version (written back into the YAML, comments untouched),
+  pick targets, check, publish, retry what failed. Publishing asks for confirmation first, because a
+  build that reached a store cannot be pulled back.
+- **Секреты** — which secrets the manifest needs, where each one is set, and the environment variable
+  name to use in CI. Values are never shown.
+- **Диагностика** — which vendor tools are installed, and a scan for plaintext tokens left on disk.
+
+A Steam Guard code is asked for in a dialog when steamcmd needs it.
 
 ## Design rules
 

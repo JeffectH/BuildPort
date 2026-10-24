@@ -137,10 +137,5 @@ public sealed class PublishCommandHandler
     /// somewhere stable, or `--retry-failed` alone would have nothing to find.
     /// </summary>
     public static string DefaultReportPath(string manifestPath)
-    {
-        var manifestDirectory = Path.GetDirectoryName(Path.GetFullPath(manifestPath)) is { Length: > 0 } dir
-            ? dir
-            : Directory.GetCurrentDirectory();
-        return Path.Combine(manifestDirectory, ".buildport", "last-release-report.json");
-    }
+        => Core.Hosting.ReleaseSessionFactory.DefaultReportPath(manifestPath);
 }

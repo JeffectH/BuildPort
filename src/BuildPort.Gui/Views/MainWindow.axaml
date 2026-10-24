@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:BuildPort.Gui.ViewModels"
+        xmlns:views="using:BuildPort.Gui.Views"
+        xmlns:local="using:BuildPort.Gui"
+        x:Class="BuildPort.Gui.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{x:Static local:UiText.AppTitle}"
+        Width="1100" Height="760" MinWidth="820" MinHeight="620">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+
+    <Border Grid.Row="0" Background="IndianRed" Padding="8" IsVisible="{Binding HasUnhandledError}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding UnhandledErrorMessage}" Foreground="White" TextWrapping="Wrap" MaxHeight="120" />
+        <Button Grid.Column="1" x:Name="DismissErrorButton" Command="{Binding DismissUnhandledErrorCommand}" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="Auto,200,*,Auto,Auto" Margin="12,12,12,0">
+      <TextBlock Grid.Column="0" Text="{x:Static local:UiText.VersionLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+      <TextBox Grid.Column="1" Text="{Binding Version}" />
+      <Button Grid.Column="3" Content="{x:Static local:UiText.UploadAllButton}" Command="{Binding UploadAllCommand}" Margin="8,0,0,0" />
+      <Button Grid.Column="4" Content="{x:Static local:UiText.CancelAllButton}" Command="{Binding CancelAllCommand}" Margin="8,0,0,0" />
+    </Grid>
+
+    <TabControl Grid.Row="2" TabStripPlacement="Left" Margin="0,8,0,0">
+      <TabItem Header="STEAM" FontSize="16">
+        <views:SteamTabView DataContext="{Binding Steam}" />
+      </TabItem>
+      <TabItem Header="VK" FontSize="16">
+        <views:VkTabView DataContext="{Binding Vk}" />
+      </TabItem>
+      <TabItem Header="RT" FontSize="16">
+        <views:RtTabView DataContext="{Binding Rt}" />
+      </TabItem>
+    </TabControl>
+
+    <Border Grid.Row="3" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
+            BorderThickness="0,1,0,0" Padding="12,8" IsVisible="{Binding HasActiveRuns}">
+      <ScrollViewer MaxHeight="150">
+        <ItemsControl ItemsSource="{Binding ActiveRuns}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:UploadRunViewModel">
+              <Grid ColumnDefinitions="70,130,*,Auto,Auto" Margin="0,3">
+                <TextBlock Grid.Column="0" Text="{Binding PlatformName}" FontWeight="Bold" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{Binding StatusText}" VerticalAlignment="Center" Margin="0,0,8,0"
+                           Foreground="{Binding Status, Converter={x:Static local:TargetStatusToBrushConverter.Instance}}" />
+                <Panel Grid.Column="2" VerticalAlignment="Center">
+                  <ProgressBar Minimum="0" Maximum="100" Height="10" IsVisible="{Binding IsProgressVisible}"
+                               IsIndeterminate="{Binding IsProgressIndeterminate}"
+                               Value="{Binding ProgressFraction, Converter={x:Static local:NullableProgressConverter.Instance}, Mode=OneWay}" />
+                  <TextBlock Text="{Binding Message}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsProgressVisible}"
+                             ToolTip.Tip="{Binding Message}" />
+                </Panel>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4" Margin="8,0,0,0" IsVisible="{Binding HasPublicUrl}">
+                  <TextBlock Text="{Binding PublicUrl}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="200" />
+                  <Button Content="{x:Static local:UiText.CopyLinkButton}" Command="{Binding CopyLinkCommand}" />
+                </StackPanel>
+                <Button Grid.Column="4" Content="{x:Static local:UiText.DismissRunButton}" Command="{Binding DismissCommand}"
+                        IsVisible="{Binding IsFinished}" Margin="8,0,0,0" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </Border>
+
+  </Grid>
+</Window>

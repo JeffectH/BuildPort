@@ -1,5 +1,6 @@
 using BuildPort.Core.Artifacts;
 using BuildPort.Core.Diagnostics;
+using BuildPort.Core.Interaction;
 using BuildPort.Core.Manifest;
 using BuildPort.Core.Processes;
 using BuildPort.Core.Secrets;
@@ -35,4 +36,13 @@ public sealed class TargetContext
 
     /// <summary>Public URLs produced by targets that already ran, keyed by target name.</summary>
     public required IReadOnlyDictionary<string, string> PublishedUrls { get; init; }
+
+    public string ManifestDirectory { get; init; } = Directory.GetCurrentDirectory();
+
+    public string ResolvePath(string path)
+        => Path.GetFullPath(Path.IsPathRooted(path) ? path : Path.Combine(ManifestDirectory, path));
+
+    public IUserPrompt Prompt { get; init; } = NonInteractivePrompt.Instance;
+
+    public IReleaseProgress Progress { get; init; } = NullReleaseProgress.Instance;
 }

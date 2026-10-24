@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BuildPort.Gui.Views.ConfirmPublishDialog"
+        Width="460" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="12">
+    <TextBlock x:Name="TitleText" FontWeight="Bold" FontSize="16" />
+    <TextBlock x:Name="ListHeaderText" />
+    <ListBox x:Name="TargetsList" MaxHeight="200" />
+    <TextBlock x:Name="NoticeText" TextWrapping="Wrap" Foreground="IndianRed" FontWeight="Bold" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="CancelButton" />
+      <Button x:Name="ConfirmButton" />
+    </StackPanel>
+  </StackPanel>
+</Window>

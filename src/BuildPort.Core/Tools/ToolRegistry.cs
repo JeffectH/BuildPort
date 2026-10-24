@@ -43,7 +43,7 @@ public static class ToolRegistry
         },
         ManualInstallHint =
             "Download SteamCMD from https://developer.valvesoftware.com/wiki/SteamCMD and point BuildPort " +
-            "at the extracted steamcmd.exe (Windows) / steamcmd.sh (Linux, macOS) with a tool path override.",
+            "at the extracted steamcmd.exe (Windows) / steamcmd.sh (Linux, macOS) by setting steamcmd_path on the steam target in the manifest.",
     };
 
     /// <summary>
@@ -64,7 +64,7 @@ public static class ToolRegistry
         Sources = new Dictionary<string, ToolSource>(StringComparer.OrdinalIgnoreCase),
         ManualInstallHint =
             "Download BuildTool from your RTGames partner account (see cdn.igrovoy.rt.ru/public/downloads/" +
-            "buildtool/windows in buildtool.ini) and point BuildPort at buildtool.exe with a tool path override.",
+            "buildtool/windows in buildtool.ini) and set buildtool_path on the rtgames target in the manifest to buildtool.exe.",
     };
 
     /// <summary>VK Play's bstool.exe is handed to partners directly; there is no public download URL.</summary>
@@ -77,7 +77,7 @@ public static class ToolRegistry
         Sources = new Dictionary<string, ToolSource>(StringComparer.OrdinalIgnoreCase),
         ManualInstallHint =
             "bstool has no public download - it is distributed to VK Play partners directly. Get it from " +
-            "your VK Play GameCenter partner account and point BuildPort at bstool.exe with a tool path override.",
+            "your VK Play GameCenter partner account and set bstool_path on the vk target in the manifest to bstool.exe.",
     };
 
     public static readonly IReadOnlyDictionary<string, ToolDefinition> All =

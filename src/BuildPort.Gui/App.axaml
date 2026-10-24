@@ -1,0 +1,23 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="BuildPort.Gui.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="CardBrush" Color="#262B36" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#3A4152" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#9AA3B5" />
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark"
+                               RegionColor="#1B1E26"
+                               Accent="#4C8DFF"
+                               BaseLow="#2E3441"
+                               BaseMediumLow="#6F788C"
+                               BaseMedium="#9AA3B5"
+                               ChromeDisabledLow="#6F788C" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+  </Application.Styles>
+</Application>

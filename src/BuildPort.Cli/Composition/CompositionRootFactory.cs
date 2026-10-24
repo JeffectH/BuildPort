@@ -1,4 +1,6 @@
 using BuildPort.Cli.Diagnostics;
+using BuildPort.Cli.Secrets;
+using BuildPort.Core.Hosting;
 using BuildPort.Core.Artifacts;
 using BuildPort.Core.Diagnostics;
 using BuildPort.Core.Manifest;
@@ -38,52 +40,31 @@ public static class CompositionRootFactory
         TextWriter? output = null,
         TextWriter? error = null)
     {
-        var manifestDirectory = Path.GetDirectoryName(fullManifestPath) is { Length: > 0 } dir
-            ? dir
-            : Directory.GetCurrentDirectory();
+        var options = new ReleaseSessionOptions
+        {
+            CreateLogger = redactor => new ConsoleLogger(redactor, verbose, useColor, output, error),
+            Prompt = new ConsoleUserPrompt(new ConsoleSecretInputReader()),
+        };
 
-        var workDirectory = Path.Combine(manifestDirectory, ".buildport", "work");
-        Directory.CreateDirectory(workDirectory);
-
-        var redactor = new SecretRedactor();
-        var logger = new ConsoleLogger(redactor, verbose, useColor, output, error);
-
-        var processes = new ProcessRunner(logger, redactor);
-        var secretStores = SecretStoreFactory.CreateDefault(processes);
-        var secrets = new ChainedSecretResolver(secretStores, redactor);
-
-        var httpClient = new HttpClient();
-        var tools = new ToolProvider(ToolRegistry.All, httpClient, logger, ToolCacheDirectory());
-
-        var fileNameTemplate = FileNameTemplate.ForRelease(manifest);
-        var artifacts = new ArtifactResolver(
-            manifest, manifestDirectory, workDirectory, new ZipPackager(), logger, fileNameTemplate);
-
-        var buildValidator = new BuildValidator(logger);
-        var artifactValidator = new ManifestArtifactValidator(buildValidator, logger);
-
-        var targets = BuildDefaultTargets(httpClient);
-
-        var preflight = new PreflightRunner(artifacts, artifactValidator);
-        var executor = new ReleaseExecutor(preflight, secrets, processes, tools, logger, redactor);
+        var session = ReleaseSessionFactory.ForManifest(manifest, fullManifestPath, options);
 
         return new CliContext
         {
-            Manifest = manifest,
-            ManifestPath = fullManifestPath,
-            ManifestDirectory = manifestDirectory,
-            Logger = logger,
-            Redactor = redactor,
-            SecretStores = secretStores,
-            Secrets = secrets,
-            Processes = processes,
-            Tools = tools,
-            Artifacts = artifacts,
-            Preflight = preflight,
-            Executor = executor,
-            Targets = targets,
-            WorkDirectory = workDirectory,
-            HttpClient = httpClient,
+            Manifest = session.Manifest,
+            ManifestPath = session.ManifestPath,
+            ManifestDirectory = session.ManifestDirectory,
+            Logger = session.Logger,
+            Redactor = session.Redactor,
+            SecretStores = session.SecretStores,
+            Secrets = session.Secrets,
+            Processes = session.Processes,
+            Tools = session.Tools,
+            Artifacts = session.Artifacts,
+            Preflight = session.Preflight,
+            Executor = session.Executor,
+            Targets = session.Targets,
+            WorkDirectory = session.WorkDirectory,
+            HttpClient = session.HttpClient,
         };
     }
 
@@ -115,20 +96,8 @@ public static class CompositionRootFactory
         return (logger, tools, httpClient);
     }
 
-    /// <summary>Every <see cref="ITarget"/> implementation BuildPort currently ships.</summary>
-    public static IReadOnlyList<ITarget> BuildDefaultTargets(HttpClient httpClient) =>
-    [
-        new ExecTarget(),
-        new SftpTarget(),
-        new YandexDiskTarget(httpClient),
-        new GoogleDriveTarget(),
-    ];
+    public static IReadOnlyList<ITarget> BuildDefaultTargets(HttpClient httpClient)
+        => ReleaseSessionFactory.CreateTargets(httpClient);
 
-    private static string ToolCacheDirectory()
-    {
-        var root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) is { Length: > 0 } local
-            ? local
-            : Path.GetTempPath();
-        return Path.Combine(root, "BuildPort", "tools");
-    }
+    private static string ToolCacheDirectory() => ReleaseSessionFactory.ToolCacheDirectory();
 }

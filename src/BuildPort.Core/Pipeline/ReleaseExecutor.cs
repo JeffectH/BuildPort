@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using BuildPort.Core.Artifacts;
 using BuildPort.Core.Diagnostics;
+using BuildPort.Core.Interaction;
 using BuildPort.Core.Manifest;
 using BuildPort.Core.Processes;
 using BuildPort.Core.Secrets;
@@ -23,6 +24,9 @@ public sealed class ReleaseExecutor
     private readonly IToolProvider _tools;
     private readonly IBuildPortLogger _logger;
     private readonly SecretRedactor _redactor;
+    private readonly IUserPrompt _prompt;
+    private readonly IReleaseProgress _progress;
+    private readonly string _manifestDirectory;
 
     public ReleaseExecutor(
         PreflightRunner preflightRunner,
@@ -30,8 +34,14 @@ public sealed class ReleaseExecutor
         IProcessRunner processes,
         IToolProvider tools,
         IBuildPortLogger logger,
-        SecretRedactor redactor)
+        SecretRedactor redactor,
+        IUserPrompt? prompt = null,
+        IReleaseProgress? progress = null,
+        string? manifestDirectory = null)
     {
+        _manifestDirectory = manifestDirectory ?? Directory.GetCurrentDirectory();
+        _prompt = prompt ?? NonInteractivePrompt.Instance;
+        _progress = progress ?? NullReleaseProgress.Instance;
         _preflightRunner = preflightRunner;
         _secrets = secrets;
         _processes = processes;
@@ -85,10 +95,18 @@ public sealed class ReleaseExecutor
                 WorkDirectory = workDirectory,
                 DryRun = dryRun,
                 PublishedUrls = publishedUrls,
+                Prompt = _prompt,
+                ManifestDirectory = _manifestDirectory,
+                Progress = _progress,
             };
 
             var preflight = await _preflightRunner.RunAsync(manifest, plan.Items, BuildContext, cancellationToken)
                 .ConfigureAwait(false);
+
+            foreach (var preflightResult in preflight.Results)
+            {
+                _progress.TargetPreflighted(preflightResult);
+            }
 
             bool wasCancelled;
             if (!preflight.CanContinue)
@@ -107,6 +125,11 @@ public sealed class ReleaseExecutor
                     .ToList();
                 wasCancelled = false;
                 blockedByPreflight = true;
+
+                foreach (var skipped in results)
+                {
+                    _progress.TargetFinished(skipped);
+                }
             }
             else
             {
@@ -145,12 +168,15 @@ public sealed class ReleaseExecutor
 
             if (cancelled)
             {
-                results.Add(TargetResult.Skipped(name, "Cancelled: skipped because the release was cancelled before this target started."));
+                var skipped = TargetResult.Skipped(name, "Cancelled: skipped because the release was cancelled before this target started.");
+                results.Add(skipped);
+                _progress.TargetFinished(skipped);
                 continue;
             }
 
             var context = contexts[name];
             var itemStopwatch = Stopwatch.StartNew();
+            _progress.TargetStarted(name);
 
             try
             {
@@ -159,6 +185,7 @@ public sealed class ReleaseExecutor
                 itemStopwatch.Stop();
                 result = result with { Duration = itemStopwatch.Elapsed };
                 results.Add(result);
+                _progress.TargetFinished(result);
 
                 // Later targets (e.g. a server upload that links back to the cloud copy) see this
                 // through the very same dictionary reference already captured in their own
@@ -176,7 +203,9 @@ public sealed class ReleaseExecutor
                 // TargetResult - a contract this file does not own - has no dedicated flag for it).
                 itemStopwatch.Stop();
                 cancelled = true;
-                results.Add(TargetResult.Skipped(name, "Cancelled by the user (Ctrl+C) while this target was publishing."));
+                var cancelledResult = TargetResult.Skipped(name, "Cancelled by the user (Ctrl+C) while this target was publishing.");
+                results.Add(cancelledResult);
+                _progress.TargetFinished(cancelledResult);
             }
             catch (Exception ex)
             {
@@ -184,7 +213,9 @@ public sealed class ReleaseExecutor
                 // release - a build already sitting in Steam cannot be unshipped, so the only thing
                 // worse than one failed target is a failed target that hides every target after it.
                 itemStopwatch.Stop();
-                results.Add(TargetResult.Failure(name, $"{ex.GetType().Name}: {ex.Message}") with { Duration = itemStopwatch.Elapsed });
+                var failed = TargetResult.Failure(name, _redactor.Redact($"{ex.GetType().Name}: {ex.Message}")) with { Duration = itemStopwatch.Elapsed };
+                results.Add(failed);
+                _progress.TargetFinished(failed);
             }
         }
 

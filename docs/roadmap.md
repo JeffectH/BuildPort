@@ -13,19 +13,24 @@ Honest status. Everything listed as working is covered by tests and has been run
 - Targets: `sftp` (atomic replace), `yandex-disk`, `google-drive`, `exec`.
 - Pipeline: preflight everything first, continue-on-error while publishing, partial-release report,
   `--retry-failed`, distinct exit codes.
+- Targets: `steam`, `vk`, `rtgames` (see below).
 - CLI: `publish`, `validate`, `login`, `secret`, `doctor`, `tools`.
+- Desktop app: release, secrets and diagnostics tabs over the same core.
 
-## Not implemented yet
+## Not verified against live stores yet
 
-- **`steam`, `vk` and `rtgames` targets.** The vendor behavior is documented in
-  [vendor-tools.md](vendor-tools.md) and the process/tool plumbing they need is built and tested,
-  but the targets themselves are not written. A manifest referencing them fails with a clear message.
+- **`steam`, `vk` and `rtgames` targets** are implemented and tested against vendor output captured
+  from real runs, but none has pushed a build to a real store through BuildPort yet. In particular the
+  steamcmd success line carrying the BuildID was not present in any captured log - success is decided
+  by the exit code and the absence of `ERROR!` lines, so a successful upload is still recognised even
+  if that line reads differently. Whether steamcmd accepts a password on redirected stdin is unverified;
+  logging in with a cached steamcmd session (no password in the manifest) is the tested path.
 
 ## Known limitations
 
 - **`steamcmd` cannot be auto-installed on Linux or macOS.** Valve ships a `tar.gz` there, and the
   BCL has no tar reader that can be trusted with executable permissions and symlinks. Windows (zip)
-  works; elsewhere, install it yourself and set a tool path override.
+  works; elsewhere, install it yourself and set `steamcmd_path` on the steam target.
 - **`buildtool` and `bstool` are never downloaded.** Neither has a public URL we can confirm - both
   are distributed through partner accounts. BuildPort asks for a path instead of guessing a URL.
 - **`--dry-run` still packages zip artifacts.** Validation needs the file to exist. For a

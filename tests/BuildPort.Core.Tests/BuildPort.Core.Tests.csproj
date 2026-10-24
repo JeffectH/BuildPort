@@ -6,6 +6,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\BuildPort.Core\BuildPort.Core.csproj" />
     <ProjectReference Include="..\..\src\BuildPort.Cli\BuildPort.Cli.csproj" />
+    <ProjectReference Include="..\..\src\BuildPort.Gui\BuildPort.Gui.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />

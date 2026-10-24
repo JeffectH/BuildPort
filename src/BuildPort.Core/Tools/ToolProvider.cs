@@ -58,7 +58,7 @@ public sealed class ToolProvider : IToolProvider
         if (!definition.Sources.TryGetValue(osKey, out var source))
         {
             throw new InvalidOperationException(
-                $"'{definition.DisplayName}' has no automatic download for '{osKey}' and no tool path override " +
+                $"'{definition.DisplayName}' has no automatic download for '{osKey}' and no path configured for it " +
                 $"is configured. {definition.ManualInstallHint}");
         }
 
@@ -70,7 +70,7 @@ public sealed class ToolProvider : IToolProvider
             throw new NotSupportedException(
                 $"'{definition.DisplayName}' ships as a .tar.gz archive on '{osKey}'. BuildPort can only " +
                 $"unpack zip archives automatically. Download and extract it yourself from {source.Url}, " +
-                "then point BuildPort at the executable with a tool path override.");
+                "then set the tool's path on its target in the manifest (steamcmd_path, buildtool_path or bstool_path).");
         }
 
         return await DownloadAndInstallAsync(definition, source, cancellationToken);
