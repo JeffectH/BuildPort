@@ -37,6 +37,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
             tab.Host = this;
             tab.PropertyChanged += OnTabPropertyChanged;
         }
+
+        foreach (var row in Tools.Rows)
+        {
+            row.PropertyChanged += (_, _) => OnPropertyChanged(nameof(AllToolsFound));
+        }
     }
 
     public ToolsTabViewModel Tools { get; }
@@ -72,6 +77,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
     private string _unhandledErrorMessage = string.Empty;
 
     public bool HasUnhandledError => !string.IsNullOrEmpty(UnhandledErrorMessage);
+
+    public bool AllToolsFound => Tools.Rows.All(r => r.IsFound);
 
     public bool IsAnyBusy => Tabs.Any(t => t.IsBusy);
 

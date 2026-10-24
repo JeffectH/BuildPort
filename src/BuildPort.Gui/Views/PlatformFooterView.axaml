@@ -4,35 +4,45 @@
              xmlns:local="using:BuildPort.Gui"
              x:Class="BuildPort.Gui.Views.PlatformFooterView"
              x:DataType="vm:PlatformTabViewModel">
-  <Grid RowDefinitions="Auto,Auto,Auto,*">
+  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
 
-    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
-      <Button Content="{x:Static local:UiText.ValidateButton}" Command="{Binding ValidateCommand}" />
-      <Button Content="{x:Static local:UiText.UploadButton}" Command="{Binding UploadCommand}" />
-      <Button Content="{x:Static local:UiText.CancelButton}" Command="{Binding CancelCommand}" />
-      <CheckBox Content="{x:Static local:UiText.IncludeInAll}" IsChecked="{Binding IncludeInAll}" Margin="16,0,0,0" />
-    </StackPanel>
+    <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+        <Button Height="40" Content="{x:Static local:UiText.ValidateButton}" Command="{Binding ValidateCommand}" />
+        <Button Classes="accent" Height="40" Padding="22,0" Content="{x:Static local:UiText.UploadButton}" Command="{Binding UploadCommand}" />
+        <Button Height="40" Foreground="{StaticResource MutedTextBrush}" Content="{x:Static local:UiText.CancelButton}" Command="{Binding CancelCommand}" />
+        <ToggleButton Classes="pill" Height="40" Content="{x:Static local:UiText.IncludeInAll}" IsChecked="{Binding IncludeInAll}" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0"
+                  IsVisible="{Binding ResultSummary, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                 Fill="{Binding ResultKind, Converter={x:Static local:ResultKindToBrushConverter.Instance}}" />
+        <TextBlock Text="{Binding ResultSummary}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="360"
+                   ToolTip.Tip="{Binding ResultSummary}" />
+      </StackPanel>
+    </Grid>
 
-    <TextBlock Grid.Row="1" Text="{Binding ResultSummary}" Margin="0,8,0,0" TextWrapping="Wrap"
-               Foreground="{Binding ResultKind, Converter={x:Static local:ResultKindToBrushConverter.Instance}}" />
+    <ProgressBar Grid.Row="1" Minimum="0" Maximum="100"
+                 IsIndeterminate="{Binding Run.IsProgressIndeterminate}"
+                 Value="{Binding Run.ProgressFraction, Converter={x:Static local:NullableProgressConverter.Instance}, Mode=OneWay}" />
 
-    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8" Margin="0,8,0,4">
-      <Button x:Name="CopyLogButton" />
-      <Button x:Name="ClearLogButton" />
-    </StackPanel>
-
-    <Border Grid.Row="3" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
-            BorderThickness="1" CornerRadius="4" MinHeight="120">
-      <ScrollViewer x:Name="LogScrollViewer">
-        <ItemsControl ItemsSource="{Binding LogLines}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:LogLineViewModel">
-              <TextBlock Text="{Binding Text}" Foreground="{Binding Level, Converter={x:Static local:LogLevelToBrushConverter.Instance}}"
-                         TextWrapping="Wrap" FontFamily="Consolas,monospace" FontSize="12" />
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
+    <Border Grid.Row="2" Background="{StaticResource LogBrush}" BorderBrush="#1B1E25" BorderThickness="1" CornerRadius="12" MinHeight="120">
+      <Grid>
+        <ScrollViewer x:Name="LogScrollViewer" Padding="16,14">
+          <ItemsControl ItemsSource="{Binding LogLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LogLineViewModel">
+                <TextBlock Text="{Binding Text}" Foreground="{Binding Level, Converter={x:Static local:LogLevelToBrushConverter.Instance}}"
+                           TextWrapping="Wrap" FontFamily="Consolas,monospace" FontSize="12" LineHeight="20" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,18,0">
+          <Button x:Name="CopyLogButton" Classes="small" />
+          <Button x:Name="ClearLogButton" Classes="small" />
+        </StackPanel>
+      </Grid>
     </Border>
 
   </Grid>

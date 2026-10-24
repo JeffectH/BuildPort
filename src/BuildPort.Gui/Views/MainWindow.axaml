@@ -6,46 +6,87 @@
         x:Class="BuildPort.Gui.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="{x:Static local:UiText.AppTitle}"
-        Width="1100" Height="760" MinWidth="820" MinHeight="620">
-  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+        Icon="/Assets/BuildPort.ico"
+        Background="{StaticResource BgBrush}"
+        Width="1100" Height="760" MinWidth="1000" MinHeight="760">
+  <Grid RowDefinitions="Auto,*,Auto">
 
-    <Border Grid.Row="0" Background="IndianRed" Padding="8" IsVisible="{Binding HasUnhandledError}">
+    <Border Grid.RowSpan="3" Height="180" VerticalAlignment="Top" IsHitTestVisible="False">
+      <Border.Background>
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Color="#2EFF5A1F" Offset="0" />
+          <GradientStop Color="#00FF5A1F" Offset="1" />
+        </LinearGradientBrush>
+      </Border.Background>
+    </Border>
+
+    <Border Grid.Row="0" Background="#3A181A" BorderBrush="#5A2A2D" BorderThickness="0,0,0,1" Padding="14,10"
+            IsVisible="{Binding HasUnhandledError}">
       <Grid ColumnDefinitions="*,Auto">
-        <TextBlock Grid.Column="0" Text="{Binding UnhandledErrorMessage}" Foreground="White" TextWrapping="Wrap" MaxHeight="120" />
+        <TextBlock Grid.Column="0" Text="{Binding UnhandledErrorMessage}" Foreground="#FFCDCD" TextWrapping="Wrap" MaxHeight="120" />
         <Button Grid.Column="1" x:Name="DismissErrorButton" Command="{Binding DismissUnhandledErrorCommand}" />
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1" ColumnDefinitions="Auto,130,Auto,*,Auto,Auto" RowDefinitions="Auto,Auto" Margin="12,12,12,0">
-      <TextBlock Grid.Column="0" Text="{x:Static local:UiText.VersionLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
-      <TextBox Grid.Column="1" Text="{Binding Version}" />
-      <TextBlock Grid.Column="2" Text="{x:Static local:UiText.DescriptionLabel}" VerticalAlignment="Center" Margin="16,0,8,0" />
-      <TextBox Grid.Column="3" Text="{Binding Description}" PlaceholderText="{x:Static local:UiText.DescriptionHint}" />
-      <Button Grid.Column="4" Content="{x:Static local:UiText.UploadAllButton}" Command="{Binding UploadAllCommand}" Margin="8,0,0,0" />
-      <Button Grid.Column="5" Content="{x:Static local:UiText.CancelAllButton}" Command="{Binding CancelAllCommand}" Margin="8,0,0,0" />
+    <Grid Grid.Row="1" RowDefinitions="Auto,Auto,*" Margin="26,22,26,22" RowSpacing="14">
 
-      <TextBlock Grid.Row="1" Grid.Column="2" Text="{x:Static local:UiText.FinalDescriptionLabel}" VerticalAlignment="Center" Margin="16,6,8,0" />
-      <TextBox Grid.Row="1" Grid.Column="3" Grid.ColumnSpan="3" Text="{Binding FinalDescription, Mode=OneWay}" IsReadOnly="True" Focusable="False"
-               Foreground="{StaticResource MutedTextBrush}" Margin="0,6,0,0" />
+      <!-- Header: logo, title, tools status. -->
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+        <Image Grid.Column="0" Width="46" Height="46" Source="avares://BuildPort.Gui/Assets/BuildPort.png" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+          <TextBlock Text="{x:Static local:UiText.AppTitle}" FontSize="24" FontWeight="SemiBold" />
+          <TextBlock Text="{x:Static local:UiText.AppSubtitle}" FontSize="13" Margin="0,2,0,0"
+                     Foreground="{StaticResource MutedTextBrush}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <Border Grid.Column="2" VerticalAlignment="Center" BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1" CornerRadius="999" Padding="14,6">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="#3DDC84" IsVisible="{Binding AllToolsFound}" />
+            <Ellipse Width="8" Height="8" VerticalAlignment="Center" Fill="{StaticResource AccentBrush}" IsVisible="{Binding !AllToolsFound}" />
+            <TextBlock FontSize="13" Foreground="{StaticResource MutedTextBrush}" Text="{x:Static local:UiText.ToolsAllFound}" IsVisible="{Binding AllToolsFound}" />
+            <TextBlock FontSize="13" Foreground="{StaticResource MutedTextBrush}" Text="{x:Static local:UiText.ToolsSomeMissing}" IsVisible="{Binding !AllToolsFound}" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Release: version, shared description, run everything. -->
+      <Grid Grid.Row="1" ColumnDefinitions="130,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+        <StackPanel Grid.Column="0">
+          <TextBlock Classes="cap" Text="{x:Static local:Caps.Version}" />
+          <TextBox Text="{Binding Version}" Height="40" FontSize="15" />
+        </StackPanel>
+        <StackPanel Grid.Column="1">
+          <TextBlock Classes="cap" Text="{x:Static local:Caps.Description}" />
+          <TextBox Text="{Binding Description}" Height="40" PlaceholderText="{x:Static local:UiText.DescriptionHint}" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="accent" VerticalAlignment="Bottom" Height="40" Padding="22,0"
+                Content="{x:Static local:UiText.UploadAllButton}" Command="{Binding UploadAllCommand}" />
+        <Button Grid.Column="3" VerticalAlignment="Bottom" Height="40" Padding="18,0"
+                Content="{x:Static local:UiText.CancelAllButton}" Command="{Binding CancelAllCommand}" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" FontSize="12" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
+                   Foreground="{StaticResource MutedTextBrush}">
+          <Run Text="{x:Static local:UiText.FinalDescriptionLabel}" /> <Run Text="{Binding FinalDescription, Mode=OneWay}" />
+        </TextBlock>
+      </Grid>
+
+      <!-- Platform rail + the active platform. -->
+      <TabControl Grid.Row="2" TabStripPlacement="Left" Padding="14,0,0,0">
+        <TabItem Header="STEAM">
+          <views:SteamTabView DataContext="{Binding Steam}" />
+        </TabItem>
+        <TabItem Header="VK">
+          <views:VkTabView DataContext="{Binding Vk}" />
+        </TabItem>
+        <TabItem Header="RT">
+          <views:RtTabView DataContext="{Binding Rt}" />
+        </TabItem>
+        <TabItem Header="{x:Static local:UiText.ToolsTabTitle}">
+          <views:ToolsTabView DataContext="{Binding Tools}" />
+        </TabItem>
+      </TabControl>
     </Grid>
 
-    <TabControl Grid.Row="3" TabStripPlacement="Left" Margin="0,8,0,0">
-      <TabItem Header="STEAM" FontSize="16">
-        <views:SteamTabView DataContext="{Binding Steam}" />
-      </TabItem>
-      <TabItem Header="VK" FontSize="16">
-        <views:VkTabView DataContext="{Binding Vk}" />
-      </TabItem>
-      <TabItem Header="RT" FontSize="16">
-        <views:RtTabView DataContext="{Binding Rt}" />
-      </TabItem>
-      <TabItem Header="{x:Static local:UiText.ToolsTabTitle}" FontSize="16">
-        <views:ToolsTabView DataContext="{Binding Tools}" />
-      </TabItem>
-    </TabControl>
-
-    <Border Grid.Row="4" Background="{StaticResource CardBrush}" BorderBrush="{StaticResource CardBorderBrush}"
-            BorderThickness="0,1,0,0" Padding="12,8" IsVisible="{Binding HasActiveRuns}">
+    <Border Grid.Row="2" Classes="card" Margin="26,0,26,22" Padding="14,8" IsVisible="{Binding HasActiveRuns}">
       <ScrollViewer MaxHeight="150">
         <ItemsControl ItemsSource="{Binding ActiveRuns}">
           <ItemsControl.ItemTemplate>
@@ -55,7 +96,7 @@
                 <TextBlock Grid.Column="1" Text="{Binding StatusText}" VerticalAlignment="Center" Margin="0,0,8,0"
                            Foreground="{Binding Status, Converter={x:Static local:TargetStatusToBrushConverter.Instance}}" />
                 <Panel Grid.Column="2" VerticalAlignment="Center">
-                  <ProgressBar Minimum="0" Maximum="100" Height="10" IsVisible="{Binding IsProgressVisible}"
+                  <ProgressBar Minimum="0" Maximum="100" IsVisible="{Binding IsProgressVisible}"
                                IsIndeterminate="{Binding IsProgressIndeterminate}"
                                Value="{Binding ProgressFraction, Converter={x:Static local:NullableProgressConverter.Instance}, Mode=OneWay}" />
                   <TextBlock Text="{Binding Message}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsProgressVisible}"

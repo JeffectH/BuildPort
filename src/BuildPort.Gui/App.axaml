@@ -3,21 +3,140 @@
              x:Class="BuildPort.Gui.App"
              RequestedThemeVariant="Dark">
   <Application.Resources>
-    <SolidColorBrush x:Key="CardBrush" Color="#262B36" />
-    <SolidColorBrush x:Key="CardBorderBrush" Color="#3A4152" />
-    <SolidColorBrush x:Key="MutedTextBrush" Color="#9AA3B5" />
+    <SolidColorBrush x:Key="BgBrush" Color="#0C0D10" />
+    <SolidColorBrush x:Key="CardBrush" Color="#13151A" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#21242C" />
+    <SolidColorBrush x:Key="LineBrush" Color="#2A2E38" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#1B1E25" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#8F94A1" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF5A1F" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF7A4D" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#29FF5A1F" />
+    <SolidColorBrush x:Key="LogBrush" Color="#08090B" />
   </Application.Resources>
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
         <ColorPaletteResources x:Key="Dark"
-                               RegionColor="#1B1E26"
-                               Accent="#4C8DFF"
-                               BaseLow="#2E3441"
-                               BaseMediumLow="#6F788C"
-                               BaseMedium="#9AA3B5"
-                               ChromeDisabledLow="#6F788C" />
+                               RegionColor="#0C0D10"
+                               Accent="#FF5A1F"
+                               BaseLow="#1B1E25"
+                               BaseMediumLow="#5C616E"
+                               BaseMedium="#8F94A1"
+                               ChromeDisabledLow="#5C616E" />
       </FluentTheme.Palettes>
     </FluentTheme>
+
+    <Style Selector="TextBox">
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Background" Value="{StaticResource BgBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    </Style>
+    <Style Selector="ComboBox">
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Background" Value="{StaticResource BgBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    </Style>
+
+    <!-- Buttons are ghost by default; Classes="accent" marks the primary action. -->
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Padding" Value="16,0" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+    </Style>
+    <Style Selector="Button.accent">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="#0C0D10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AccentHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+      <Setter Property="TextElement.Foreground" Value="#0C0D10" />
+    </Style>
+    <Style Selector="Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#30241F" />
+      <Setter Property="BorderBrush" Value="#30241F" />
+    </Style>
+
+    <!-- Toggle buttons replace check boxes. -->
+    <Style Selector="ToggleButton.pill">
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="MinHeight" Value="38" />
+      <Setter Property="Padding" Value="16,0" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ToggleButton.pill:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+      <Setter Property="TextElement.Foreground" Value="{StaticResource AccentHoverBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.pill:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.cap">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{StaticResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="18" />
+    </Style>
+    <Style Selector="Button.small">
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="Padding" Value="10,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    </Style>
+
+    <Style Selector="ProgressBar">
+      <Setter Property="Height" Value="4" />
+      <Setter Property="MinHeight" Value="4" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    </Style>
+
+    <!-- Platform rail. -->
+    <Style Selector="TabItem">
+      <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="MinHeight" Value="42" />
+      <Setter Property="Width" Value="150" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="TabItem:selected">
+      <Setter Property="Foreground" Value="{StaticResource AccentHoverBrush}" />
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    </Style>
+    <Style Selector="TabItem:pointerover">
+      <Setter Property="Background" Value="{StaticResource HoverBrush}" />
+    </Style>
   </Application.Styles>
 </Application>

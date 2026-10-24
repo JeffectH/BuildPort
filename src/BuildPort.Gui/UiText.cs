@@ -107,6 +107,9 @@ public static class UiText
 
     public const string UnhandledErrorTitle = "Непредвиденная ошибка";
 
+    public const string AppSubtitle = "Публикация сборки в Steam, VK Play и «Игры Ростелеком»";
+    public const string ToolsAllFound = "Инструменты найдены";
+    public const string ToolsSomeMissing = "Не все инструменты найдены";
     public const string DismissErrorButton = "Скрыть";
     public const string ClosingWhileBusyTitle = "Операция выполняется";
     public const string ClosingWhileBusyMessage =

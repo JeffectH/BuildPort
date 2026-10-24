@@ -4,9 +4,13 @@
     <RootNamespace>BuildPort.Gui</RootNamespace>
     <AssemblyName>BuildPort.Gui</AssemblyName>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationIcon>Assets\BuildPort.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BuildPort.Core\BuildPort.Core.csproj" />
   </ItemGroup>
