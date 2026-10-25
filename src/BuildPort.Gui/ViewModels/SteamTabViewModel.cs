@@ -66,6 +66,14 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
     public string Branch
         => string.IsNullOrEmpty(SelectedChoice) || SelectedChoice == UiText.NoBranchChoice ? string.Empty : SelectedChoice;
 
+    /// <summary>The "do not publish" entry is text, so it is swapped for its translation and re-selected.</summary>
+    public void RefreshLanguage(string previousNoBranchChoice)
+    {
+        var selected = SelectedChoice == previousNoBranchChoice ? UiText.NoBranchChoice : SelectedChoice;
+        BranchChoices[0] = UiText.NoBranchChoice;
+        SelectedChoice = selected;
+    }
+
     [RelayCommand]
     private void AddBranch()
     {

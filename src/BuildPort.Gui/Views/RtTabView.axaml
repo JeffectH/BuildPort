@@ -11,27 +11,27 @@
       <StackPanel Spacing="14">
 
         <StackPanel>
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.BuildFolder}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.BuildFolder}" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <TextBox Grid.Column="0" Text="{Binding BuildFolder}" />
-            <Button Grid.Column="1" Content="{x:Static local:UiText.BrowseButton}" Command="{Binding BrowseBuildFolderCommand}" />
+            <Button Grid.Column="1" Content="{local:Tr BrowseButton}" Command="{Binding BrowseBuildFolderCommand}" />
           </Grid>
         </StackPanel>
 
         <StackPanel>
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.RtArtifacts}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.RtArtifacts}" />
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-            <TextBox Grid.Column="0" Text="{Binding ArtifactsFolder}" ToolTip.Tip="{x:Static local:UiText.TipRtArtifacts}" PlaceholderText="{x:Static local:UiText.RtArtifactsHint}" />
-            <Button Grid.Column="1" Content="{x:Static local:UiText.BrowseButton}" Command="{Binding BrowseArtifactsFolderCommand}" />
-            <Button Grid.Column="2" Content="{x:Static local:UiText.CreateButton}" Command="{Binding CreateArtifactsFolderCommand}" ToolTip.Tip="{x:Static local:UiText.TipCreateFolder}" />
+            <TextBox Grid.Column="0" Text="{Binding ArtifactsFolder}" ToolTip.Tip="{local:Tr TipRtArtifacts}" PlaceholderText="{local:Tr RtArtifactsHint}" />
+            <Button Grid.Column="1" Content="{local:Tr BrowseButton}" Command="{Binding BrowseArtifactsFolderCommand}" />
+            <Button Grid.Column="2" Content="{local:Tr CreateButton}" Command="{Binding CreateArtifactsFolderCommand}" ToolTip.Tip="{local:Tr TipCreateFolder}" />
           </Grid>
         </StackPanel>
 
         <StackPanel>
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.RtToken}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.RtToken}" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBox Grid.Column="0" Text="{Binding SecretValue}" PasswordChar="●" PlaceholderText="{x:Static local:UiText.SecretHint}" />
-            <ToggleButton Grid.Column="1" Classes="pill" Content="{x:Static local:UiText.RememberSecret}" IsChecked="{Binding RememberSecret}" ToolTip.Tip="{x:Static local:UiText.TipRememberSecret}" />
+            <TextBox Grid.Column="0" Text="{Binding SecretValue}" PasswordChar="●" PlaceholderText="{local:Tr SecretHint}" />
+            <ToggleButton Grid.Column="1" Classes="pill" Content="{local:Tr RememberSecret}" IsChecked="{Binding RememberSecret}" ToolTip.Tip="{local:Tr TipRememberSecret}" />
           </Grid>
         </StackPanel>
       </StackPanel>

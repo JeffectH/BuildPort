@@ -19,8 +19,6 @@ public sealed partial class PlatformFooterView : UserControl
         var clearLogButton = this.FindControl<Button>("ClearLogButton")!;
         _logScrollViewer = this.FindControl<ScrollViewer>("LogScrollViewer")!;
 
-        copyLogButton.Content = UiText.LogCopyButton;
-        clearLogButton.Content = UiText.LogClearButton;
         copyLogButton.Click += OnCopyLogClicked;
         clearLogButton.Click += (_, _) => _viewModel?.LogLines.Clear();
         DataContextChanged += OnDataContextChanged;

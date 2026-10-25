@@ -17,41 +17,41 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Grid.Column="0">
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.SteamLogin}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.SteamLogin}" />
           <TextBox Text="{Binding Username}" />
         </StackPanel>
         <StackPanel Grid.Row="0" Grid.Column="1">
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.SteamPassword}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.SteamPassword}" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBox Grid.Column="0" Text="{Binding SecretValue}" PasswordChar="●" PlaceholderText="{x:Static local:UiText.SecretHintShort}" />
-            <ToggleButton Grid.Column="1" Classes="pill" Content="{x:Static local:UiText.RememberSecret}" IsChecked="{Binding RememberSecret}" ToolTip.Tip="{x:Static local:UiText.TipRememberSecret}" />
+            <TextBox Grid.Column="0" Text="{Binding SecretValue}" PasswordChar="●" PlaceholderText="{local:Tr SecretHintShort}" />
+            <ToggleButton Grid.Column="1" Classes="pill" Content="{local:Tr RememberSecret}" IsChecked="{Binding RememberSecret}" ToolTip.Tip="{local:Tr TipRememberSecret}" />
           </Grid>
         </StackPanel>
 
         <StackPanel Grid.Row="1" Grid.Column="0">
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.AppId}" />
-          <TextBox Text="{Binding AppId}" ToolTip.Tip="{x:Static local:UiText.TipSteamAppId}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.AppId}" />
+          <TextBox Text="{Binding AppId}" ToolTip.Tip="{local:Tr TipSteamAppId}" />
         </StackPanel>
         <StackPanel Grid.Row="1" Grid.Column="1">
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.DepotId}" />
-          <TextBox Text="{Binding DepotId}" ToolTip.Tip="{x:Static local:UiText.TipSteamDepotId}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.DepotId}" />
+          <TextBox Text="{Binding DepotId}" ToolTip.Tip="{local:Tr TipSteamDepotId}" />
         </StackPanel>
 
         <StackPanel Grid.Row="2" Grid.ColumnSpan="2">
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.BuildFolder}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.BuildFolder}" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <TextBox Grid.Column="0" Text="{Binding BuildFolder}" />
-            <Button Grid.Column="1" Content="{x:Static local:UiText.BrowseButton}" Command="{Binding BrowseBuildFolderCommand}" />
+            <Button Grid.Column="1" Content="{local:Tr BrowseButton}" Command="{Binding BrowseBuildFolderCommand}" />
           </Grid>
         </StackPanel>
 
         <StackPanel Grid.Row="3" Grid.ColumnSpan="2">
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.Branch}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.Branch}" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <ComboBox ItemsSource="{Binding BranchChoices}" SelectedItem="{Binding SelectedChoice}" ToolTip.Tip="{x:Static local:UiText.TipSteamBranch}" Width="220" />
-            <Button Content="{x:Static local:UiText.RemoveBranchButton}" Command="{Binding RemoveBranchCommand}" ToolTip.Tip="{x:Static local:UiText.TipRemoveBranch}" />
-            <TextBox Text="{Binding NewBranch}" Width="170" Margin="12,0,0,0" PlaceholderText="{x:Static local:UiText.NewBranchHint}" />
-            <Button Content="{x:Static local:UiText.AddBranchButton}" Command="{Binding AddBranchCommand}" ToolTip.Tip="{x:Static local:UiText.TipAddBranch}" />
+            <ComboBox ItemsSource="{Binding BranchChoices}" SelectedItem="{Binding SelectedChoice}" ToolTip.Tip="{local:Tr TipSteamBranch}" Width="220" />
+            <Button Content="{local:Tr RemoveBranchButton}" Command="{Binding RemoveBranchCommand}" ToolTip.Tip="{local:Tr TipRemoveBranch}" />
+            <TextBox Text="{Binding NewBranch}" Width="170" Margin="12,0,0,0" PlaceholderText="{local:Tr NewBranchHint}" />
+            <Button Content="{local:Tr AddBranchButton}" Command="{Binding AddBranchCommand}" ToolTip.Tip="{local:Tr TipAddBranch}" />
           </StackPanel>
         </StackPanel>
       </Grid>

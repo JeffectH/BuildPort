@@ -11,31 +11,31 @@
       <StackPanel Spacing="14">
 
         <StackPanel>
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.BuildFolder}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.BuildFolder}" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
             <TextBox Grid.Column="0" Text="{Binding BuildFolder}" />
-            <Button Grid.Column="1" Content="{x:Static local:UiText.BrowseButton}" Command="{Binding BrowseBuildFolderCommand}" />
+            <Button Grid.Column="1" Content="{local:Tr BrowseButton}" Command="{Binding BrowseBuildFolderCommand}" />
           </Grid>
         </StackPanel>
 
         <StackPanel>
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.VkAssembly}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.VkAssembly}" />
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-            <TextBox Grid.Column="0" Text="{Binding AssemblyFolder}" ToolTip.Tip="{x:Static local:UiText.TipVkAssembly}" />
-            <Button Grid.Column="1" Content="{x:Static local:UiText.BrowseButton}" Command="{Binding BrowseAssemblyFolderCommand}" />
-            <Button Grid.Column="2" Content="{x:Static local:UiText.CreateButton}" Command="{Binding CreateAssemblyFolderCommand}" ToolTip.Tip="{x:Static local:UiText.TipCreateFolder}" />
+            <TextBox Grid.Column="0" Text="{Binding AssemblyFolder}" ToolTip.Tip="{local:Tr TipVkAssembly}" />
+            <Button Grid.Column="1" Content="{local:Tr BrowseButton}" Command="{Binding BrowseAssemblyFolderCommand}" />
+            <Button Grid.Column="2" Content="{local:Tr CreateButton}" Command="{Binding CreateAssemblyFolderCommand}" ToolTip.Tip="{local:Tr TipCreateFolder}" />
           </Grid>
         </StackPanel>
 
         <StackPanel>
-          <TextBlock Classes="cap" Text="{x:Static local:Caps.VkToken}" />
+          <TextBlock Classes="cap" Text="{local:Tr Caps.VkToken}" />
           <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-            <TextBox Grid.Column="0" Text="{Binding SecretValue}" PasswordChar="●" PlaceholderText="{x:Static local:UiText.SecretHint}" />
-            <ToggleButton Grid.Column="1" Classes="pill" Content="{x:Static local:UiText.RememberSecret}" IsChecked="{Binding RememberSecret}" ToolTip.Tip="{x:Static local:UiText.TipRememberSecret}" />
+            <TextBox Grid.Column="0" Text="{Binding SecretValue}" PasswordChar="●" PlaceholderText="{local:Tr SecretHint}" />
+            <ToggleButton Grid.Column="1" Classes="pill" Content="{local:Tr RememberSecret}" IsChecked="{Binding RememberSecret}" ToolTip.Tip="{local:Tr TipRememberSecret}" />
           </Grid>
         </StackPanel>
 
-        <TextBlock Text="{x:Static local:UiText.VkTokenWarning}" FontSize="12"
+        <TextBlock Text="{local:Tr VkTokenWarning}" FontSize="12"
                    Foreground="{StaticResource MutedTextBrush}" TextWrapping="Wrap" />
       </StackPanel>
     </Border>

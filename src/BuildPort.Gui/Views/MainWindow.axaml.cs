@@ -10,7 +10,6 @@ namespace BuildPort.Gui.Views;
 
 public sealed partial class MainWindow : Window
 {
-    private readonly Button _dismissErrorButton;
 
     private MainWindowViewModel? _viewModel;
     private bool _canClose;
@@ -18,8 +17,6 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         AvaloniaXamlLoader.Load(this);
-        _dismissErrorButton = this.FindControl<Button>("DismissErrorButton")!;
-        _dismissErrorButton.Content = UiText.DismissErrorButton;
         Closing += OnClosing;
     }
 

@@ -28,6 +28,8 @@ public sealed partial class UploadRunViewModel : ObservableObject
 
     public string StatusText => Status.ToDisplayText();
 
+    public void RefreshLanguage() => OnPropertyChanged(nameof(StatusText));
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsProgressIndeterminate))]
     private double? _progressFraction;

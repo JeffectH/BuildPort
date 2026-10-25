@@ -46,6 +46,8 @@ public sealed partial class ToolRowViewModel : ObservableObject
 
     public string StatusText => IsFound ? UiText.ToolFound : UiText.ToolNotFound;
 
+    public void RefreshLanguage() => OnPropertyChanged(nameof(StatusText));
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(InstallCommand))]
     private bool _isBusy;

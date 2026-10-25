@@ -78,7 +78,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
             : $"{UiText.DescriptionInvalid} {text}";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsEnglish), nameof(IsRussian), nameof(IsRestartNeeded))]
+    [NotifyPropertyChangedFor(nameof(IsEnglish), nameof(IsRussian))]
     private UiLanguage _language;
 
     /// <summary>
@@ -97,8 +97,25 @@ public sealed partial class MainWindowViewModel : ObservableObject, IRunHost
         set => PickLanguage(UiLanguage.Russian, value);
     }
 
-    /// <summary>The window was built in <see cref="UiText.Language"/>; a different pick waits for the next launch.</summary>
-    public bool IsRestartNeeded => Language != UiText.Language;
+    partial void OnLanguageChanged(UiLanguage value)
+    {
+        var previousNoBranchChoice = UiText.NoBranchChoice;
+        UiText.Language = value;
+        Loc.Refresh();
+
+        Steam.RefreshLanguage(previousNoBranchChoice);
+        foreach (var row in Tools.Rows)
+        {
+            row.RefreshLanguage();
+        }
+
+        foreach (var run in ActiveRuns)
+        {
+            run.RefreshLanguage();
+        }
+
+        OnPropertyChanged(nameof(FinalDescription));
+    }
 
     private void PickLanguage(UiLanguage language, bool isChecked)
     {

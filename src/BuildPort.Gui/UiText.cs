@@ -9,8 +9,8 @@ public enum UiLanguage
 }
 
 /// <summary>
-/// Every string the GUI shows, in English and Russian. <see cref="Language"/> is set once at startup
-/// from the saved settings; a change in the settings tab takes effect on the next launch.
+/// Every string the GUI shows, in English and Russian. <see cref="Language"/> is set at startup from the
+/// saved settings and again when the user switches it; <see cref="Loc.Refresh"/> then updates the bound text.
 /// </summary>
 public static class UiText
 {
@@ -216,7 +216,4 @@ public static class UiText
 
     public static string SettingsTabTitle => T("SETTINGS", "НАСТРОЙКИ");
     public static string LanguageLabel => T("Interface language:", "Язык интерфейса:");
-    public static string LanguageRestartNotice => T(
-        "The new language applies after BuildPort is restarted.",
-        "Новый язык применится после перезапуска BuildPort.");
 }
