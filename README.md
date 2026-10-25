@@ -97,6 +97,12 @@ where plaintext tokens are sitting on your disk.
 
 Every commit bumps the version in `Directory.Build.props`. Which part to bump: [docs/versioning.md](docs/versioning.md).
 
+## Releasing
+
+The source stays in this private repository. Builds ship from the public
+[JeffectH/BuildPort-releases](https://github.com/JeffectH/BuildPort-releases), whose page is generated
+from [public/](public/). How to cut a release: [docs/releasing.md](docs/releasing.md).
+
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Proprietary, free to use. See [LICENSE](LICENSE).

@@ -1,0 +1,198 @@
+name: Release
+
+# Builds from this private repository and publishes to the public JeffectH/BuildPort-releases:
+# the binaries go into a GitHub release there, and public/ replaces that repository's files.
+# Setup and the release checklist: docs/releasing.md.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)release, e.g. v1.4.0
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  PUBLIC_REPO: JeffectH/BuildPort-releases
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Check tag, version and changelog
+        id: version
+        shell: bash
+        env:
+          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "$RELEASES_TOKEN" ]; then
+            echo "::error::The RELEASES_TOKEN secret is not set. See docs/releasing.md, One-time setup."
+            exit 1
+          fi
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match <Version>$version</Version> in Directory.Build.props."
+            exit 1
+          fi
+          if ! grep -qF "## [$version]" public/CHANGELOG.md; then
+            echo "::error::public/CHANGELOG.md has no '## [$version]' section."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: verify
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Test
+        run: dotnet test BuildPort.sln --configuration Release
+
+  build:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - name: gui-win-x64
+            os: windows-latest
+            project: src/BuildPort.Gui
+            rid: win-x64
+            exe: BuildPort.Gui.exe
+            ship_as: BuildPort.exe
+            archive: BuildPort-win-x64.zip
+          - name: cli-win-x64
+            os: windows-latest
+            project: src/BuildPort.Cli
+            rid: win-x64
+            exe: buildport.exe
+            ship_as: buildport.exe
+            archive: buildport-cli-win-x64.zip
+          - name: cli-linux-x64
+            os: ubuntu-latest
+            project: src/BuildPort.Cli
+            rid: linux-x64
+            exe: buildport
+            ship_as: buildport
+            archive: buildport-cli-linux-x64.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish
+        shell: bash
+        run: >
+          dotnet publish ${{ matrix.project }}
+          --configuration Release
+          --runtime ${{ matrix.rid }}
+          --self-contained
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none
+          --output out
+
+      # Only the executable ships: publish also drops native .pdb files next to it.
+      - name: Package
+        shell: bash
+        run: |
+          mkdir pkg
+          cp "out/${{ matrix.exe }}" "pkg/${{ matrix.ship_as }}"
+          cp public/LICENSE.md pkg/
+          cd pkg
+          case "${{ matrix.archive }}" in
+            *.zip)    7z a -tzip "../${{ matrix.archive }}" . ;;
+            *.tar.gz) chmod +x "${{ matrix.ship_as }}" && tar -czf "../${{ matrix.archive }}" * ;;
+          esac
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: ${{ matrix.archive }}
+          if-no-files-found: error
+
+  publish:
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Checksums and release notes
+        shell: bash
+        run: |
+          (cd dist && sha256sum *.zip *.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          awk -v head="## [$VERSION]" 'index($0, head) == 1 { found = 1; next } found && /^## \[/ { exit } found' \
+            public/CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::The '## [$VERSION]' section of public/CHANGELOG.md is empty."
+            exit 1
+          fi
+
+      # Runs before the release: a release needs a commit to tag, and a new public repository has none.
+      - name: Sync public/ to the public repository
+        shell: bash
+        run: |
+          git clone "https://x-access-token:${RELEASES_TOKEN}@github.com/${PUBLIC_REPO}.git" showcase
+          cd showcase
+          git checkout -B main
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -a ../public/. .
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Public repository already up to date."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "docs: update for $TAG"
+          git push origin main
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          repository: ${{ env.PUBLIC_REPO }}
+          token: ${{ secrets.RELEASES_TOKEN }}
+          tag_name: ${{ env.TAG }}
+          name: BuildPort ${{ env.VERSION }}
+          body_path: notes.md
+          files: dist/*
+          fail_on_unmatched_files: true
+          make_latest: true
