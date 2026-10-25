@@ -127,11 +127,11 @@ public sealed class CreateFolderTests : IDisposable
     public async Task InvalidPath_IsReportedOnTheTab_NotThrown()
     {
         var main = CreateMain([], picked: null);
-        main.Rt.ArtifactsFolder = "bad|name?:folder";
+        main.Rt.ArtifactsFolder = "bad\0folder";
 
         await main.Rt.CreateArtifactsFolderCommand.ExecuteAsync(null);
 
-        Assert.Equal("bad|name?:folder", main.Rt.ArtifactsFolder);
+        Assert.Equal("bad\0folder", main.Rt.ArtifactsFolder);
         Assert.Contains(main.Rt.LogLines, l => l.Text.Contains(UiText.FolderCreateFailed));
         Assert.Equal(ReleaseResultKind.BlockedByPreflight, main.Rt.ResultKind);
     }
