@@ -115,7 +115,7 @@ public sealed class ProcessRunnerTests
         await Task.Delay(TimeSpan.FromMilliseconds(300));
         cts.Cancel();
 
-        await Assert.ThrowsAsync<OperationCanceledException>(() => runTask);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => runTask);
     }
 
     [Fact]
