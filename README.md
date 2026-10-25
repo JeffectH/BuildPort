@@ -60,14 +60,26 @@ buildport publish --retry-failed  # re-run only what failed
 dotnet run --project src/BuildPort.Gui
 ```
 
-One window, three tabs:
+<img src="public/images/steam.png" width="760" alt="BuildPort desktop app, Steam tab">
 
-- **Релиз** — open a manifest, edit the version (written back into the YAML, comments untouched),
-  pick targets, check, publish, retry what failed. Publishing asks for confirmation first, because a
-  build that reached a store cannot be pulled back.
-- **Секреты** — which secrets the manifest needs, where each one is set, and the environment variable
-  name to use in CI. Values are never shown.
-- **Диагностика** — which vendor tools are installed, and a scan for plaintext tokens left on disk.
+One window: a shared version, game name and build description at the top, and a tab per store.
+
+- **Steam, VK, RT** — build folder, credentials, branch; **Check** verifies, **Upload** publishes,
+  **Upload all** ships to every enabled store. Publishing asks for confirmation first, because a build
+  that reached a store cannot be pulled back.
+- **Tools** — installs steamcmd, bstool and buildtool in one click, or points to existing ones.
+- **Settings** — English / Russian interface, switched instantly.
+
+<table>
+  <tr>
+    <td><img src="public/images/vk.png" alt="VK Play tab"></td>
+    <td><img src="public/images/rt.png" alt="RTGames tab"></td>
+  </tr>
+  <tr>
+    <td><img src="public/images/tools.png" alt="Tools tab"></td>
+    <td><img src="public/images/steam-ru.png" alt="Russian interface"></td>
+  </tr>
+</table>
 
 A Steam Guard code is asked for in a dialog when steamcmd needs it.
 
