@@ -96,6 +96,11 @@ public sealed class BuildValidator
     {
         _logger.Debug($"Validating artifact '{artifact.Name}' at '{artifact.Path}'.");
 
+        if (definition.UnityDefaults && artifact.Kind == ArtifactKind.Directory)
+        {
+            RemoveSteamAppIdFiles(artifact.Path);
+        }
+
         // A Zip artifact is a single file on disk just as much as a File artifact is. Treating only
         // File as single-file made every zip - the artifact every cloud and server target uses -
         // get walked as if it were a directory, which throws.
@@ -123,5 +128,28 @@ public sealed class BuildValidator
             : $"Validation failed for artifact '{artifact.Name}': {report.Errors.Count} error(s).");
 
         return report;
+    }
+
+    // Unity writes steam_appid.txt next to the exe for running outside the Steam client; shipping it
+    // lets the game start without Steam. It is a known byproduct of every Unity build, so it is
+    // removed here rather than failing the run. If the delete fails the file stays in the tree and
+    // UnityBuildRules still reports it as forbidden, so a locked file cannot slip through.
+    private void RemoveSteamAppIdFiles(string root)
+    {
+        var options = new EnumerationOptions { RecurseSubdirectories = true, MatchCasing = MatchCasing.CaseInsensitive };
+
+        foreach (var file in Directory.EnumerateFiles(root, "steam_appid.txt", options).ToList())
+        {
+            try
+            {
+                File.SetAttributes(file, FileAttributes.Normal);
+                File.Delete(file);
+                _logger.Warning($"Removed '{Path.GetRelativePath(root, file)}' from the build: it must not ship.");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.Warning($"Could not remove '{file}': {ex.Message}");
+            }
+        }
     }
 }

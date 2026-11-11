@@ -25,6 +25,38 @@ public sealed class BuildValidatorTests
     }
 
     [Fact]
+    public void Validate_SteamAppIdFile_IsRemovedAndBuildPasses()
+    {
+        using var fixture = new UnityBuildFixture();
+        var root = fixture.CreateValidBuild();
+        fixture.WriteFile("steam_appid.txt", "480");
+        fixture.WriteFile("Game_Data/Plugins/STEAM_APPID.TXT", "480");
+
+        var artifact = new ResolvedArtifact { Name = "windows_build", Kind = ArtifactKind.Directory, Path = root, SizeBytes = 0 };
+        var logger = new RecordingLogger();
+
+        var report = new BuildValidator(logger).Validate(new ValidationDefinition { UnityDefaults = true }, artifact);
+
+        Assert.True(report.Succeeded);
+        Assert.False(File.Exists(Path.Combine(root, "steam_appid.txt")));
+        Assert.False(File.Exists(Path.Combine(root, "Game_Data", "Plugins", "STEAM_APPID.TXT")));
+        Assert.Contains(logger.Messages, m => m.Contains("Removed", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Validate_SteamAppIdFile_IsKeptWhenUnityDefaultsDisabled()
+    {
+        using var fixture = new UnityBuildFixture();
+        fixture.WriteFile("steam_appid.txt", "480");
+
+        var artifact = new ResolvedArtifact { Name = "windows_build", Kind = ArtifactKind.Directory, Path = fixture.Root, SizeBytes = 0 };
+
+        new BuildValidator(new RecordingLogger()).Validate(new ValidationDefinition { UnityDefaults = false }, artifact);
+
+        Assert.True(File.Exists(Path.Combine(fixture.Root, "steam_appid.txt")));
+    }
+
+    [Fact]
     public void Validate_FileArtifact_SkipsUnityChecksButStillRunsDeclarativeRules()
     {
         using var fixture = new UnityBuildFixture();
