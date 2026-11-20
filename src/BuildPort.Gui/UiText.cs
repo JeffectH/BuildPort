@@ -65,6 +65,10 @@ public static class UiText
 
     public static string SteamAppIdLabel => "App ID:";
     public static string SteamDepotIdLabel => "Depot ID:";
+    public static string SteamProfileLabel => T("Profile:", "Профиль:");
+    public static string NewProfileHint => T("new profile", "новый профиль");
+    public static string AddProfileButton => T("Add", "Добавить");
+    public static string RemoveProfileButton => T("Remove", "Удалить");
     public static string SteamBranchLabel => T("Branch (SetLive):", "Ветка (SetLive):");
     public static string NoBranchChoice => T("(do not set live)", "(не публиковать)");
     public static string BranchWord => T("branch", "ветка");
@@ -202,6 +206,11 @@ public static class UiText
         "После загрузки билд публикуется в этой ветке. «(не публиковать)» — только загрузить.");
     public static string TipRemoveBranch => T("Remove the selected branch from the list.", "Убрать выбранную ветку из списка.");
     public static string TipAddBranch => T("Add the typed branch name to the list.", "Добавить введённое имя ветки в список.");
+    public static string TipSteamProfile => T(
+        "A preset of App ID, Depot ID, build folder and branches for one target (PC, Steam Deck, macOS, a playtest build…).",
+        "Набор App ID, Depot ID, папки билда и веток для одной цели (PC, Steam Deck, macOS, плейтест и т.д.).");
+    public static string TipRemoveProfile => T("Remove the selected profile.", "Удалить выбранный профиль.");
+    public static string TipAddProfile => T("Add a new profile with the typed name.", "Добавить новый профиль с введённым именем.");
     public static string TipVkAssembly => T(
         "The folder containing build.ini, which bstool uploads with.",
         "Папка с build.ini, с которой работает bstool.");

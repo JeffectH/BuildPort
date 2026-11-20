@@ -32,7 +32,10 @@ public sealed partial class UploadRunViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsProgressIndeterminate))]
+    [NotifyPropertyChangedFor(nameof(ProgressText))]
     private double? _progressFraction;
+
+    public string ProgressText => ProgressFraction is { } fraction ? $"{Math.Round(fraction * 100)}%" : string.Empty;
 
     public bool IsProgressVisible => Status is TargetStatusDisplay.Checking or TargetStatusDisplay.Uploading;
 

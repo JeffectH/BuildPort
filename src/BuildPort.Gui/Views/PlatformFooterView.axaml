@@ -4,7 +4,7 @@
              xmlns:local="using:BuildPort.Gui"
              x:Class="BuildPort.Gui.Views.PlatformFooterView"
              x:DataType="vm:PlatformTabViewModel">
-  <Grid RowDefinitions="Auto,Auto,*" RowSpacing="12">
+  <Grid RowDefinitions="Auto,*" RowSpacing="12">
 
     <Grid Grid.Row="0" ColumnDefinitions="Auto,*">
       <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
@@ -22,11 +22,7 @@
       </StackPanel>
     </Grid>
 
-    <ProgressBar Grid.Row="1" Minimum="0" Maximum="100"
-                 IsIndeterminate="{Binding Run.IsProgressIndeterminate}"
-                 Value="{Binding Run.ProgressFraction, Converter={x:Static local:NullableProgressConverter.Instance}, Mode=OneWay}" />
-
-    <Border Grid.Row="2" Background="{StaticResource LogBrush}" BorderBrush="#1B1E25" BorderThickness="1" CornerRadius="12" MinHeight="120">
+    <Border Grid.Row="1" Background="{StaticResource LogBrush}" BorderBrush="#1B1E25" BorderThickness="1" CornerRadius="12" MinHeight="120">
       <Grid>
         <ScrollViewer x:Name="LogScrollViewer" Padding="16,14">
           <ItemsControl ItemsSource="{Binding LogLines}">

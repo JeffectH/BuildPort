@@ -15,6 +15,7 @@ public sealed partial class SteamCmdInteraction
 
     private bool _passwordSent;
     private bool _guardHandled;
+    private bool _uploading;
 
     public SteamCmdInteraction(
         string targetName,
@@ -38,7 +39,14 @@ public sealed partial class SteamCmdInteraction
 
     public async Task<string?> HandleLineAsync(string line, CancellationToken cancellationToken)
     {
-        if (SteamCmdOutputAnalyzer.TryParseProgressPercent(line, out var percent))
+        // steamcmd prints two 0-100% sequences: scanning local content, then uploading. Only the
+        // upload drives the bar; otherwise it fills during the scan and restarts from zero.
+        if (line.Contains("Uploading content", StringComparison.OrdinalIgnoreCase))
+        {
+            _uploading = true;
+        }
+
+        if (_uploading && SteamCmdOutputAnalyzer.TryParseProgressPercent(line, out var percent))
         {
             _progress.TargetProgress(_targetName, Math.Clamp(percent / 100.0, 0.0, 1.0));
         }

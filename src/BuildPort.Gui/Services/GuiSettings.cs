@@ -34,6 +34,9 @@ public sealed record GuiSettings
 
 public sealed record SteamTabSettings
 {
+    /// <summary>Name given to the one profile built from a pre-profile settings file.</summary>
+    public const string DefaultProfileName = "Default";
+
     public bool Enabled { get; init; } = true;
 
     public string BuildFolder { get; init; } = string.Empty;
@@ -54,6 +57,31 @@ public sealed record SteamTabSettings
     public string Username { get; init; } = string.Empty;
 
     public bool RememberPassword { get; init; } = true;
+
+    /// <summary>
+    /// Per-target presets (PC, Steam Deck, macOS, playtest branch, …), each with its own App ID, Depot ID,
+    /// build folder and branch list. Null means settings written before profiles existed; the tab then builds
+    /// a single profile from the fields above instead.
+    /// </summary>
+    public IReadOnlyList<SteamProfileSettings>? Profiles { get; init; }
+
+    /// <summary>Name of the profile selected when the window was last closed.</summary>
+    public string SelectedProfile { get; init; } = string.Empty;
+}
+
+public sealed record SteamProfileSettings
+{
+    public required string Name { get; init; }
+
+    public string AppId { get; init; } = string.Empty;
+
+    public string DepotId { get; init; } = string.Empty;
+
+    public string BuildFolder { get; init; } = string.Empty;
+
+    public string Branch { get; init; } = "default";
+
+    public IReadOnlyList<string>? Branches { get; init; }
 }
 
 public sealed record VkTabSettings

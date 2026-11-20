@@ -69,6 +69,18 @@ public static class ManifestFactory
         AddIfSet(targetSettings, "branch", settings.Branch);
         AddIfSet(targetSettings, "steamcmd_path", tools.SteamCmdPath);
 
+        // Tags the changelog with the profile it came from (e.g. "_SteamDeck"), so the Steam build history
+        // tells builds from different profiles apart. The migrated single-profile user sees no change.
+        if (!string.IsNullOrWhiteSpace(settings.SelectedProfile)
+            && !string.Equals(settings.SelectedProfile, SteamTabSettings.DefaultProfileName, StringComparison.OrdinalIgnoreCase))
+        {
+            var suffix = new string(settings.SelectedProfile.Where(c => !char.IsWhiteSpace(c)).ToArray());
+            if (suffix.Length > 0)
+            {
+                targetSettings["description"] = release.Description + "_" + suffix;
+            }
+        }
+
         return Create("steam", SteamTargetName, SteamPasswordKey, release, settings.BuildFolder, targetSettings);
     }
 

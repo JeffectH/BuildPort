@@ -119,6 +119,8 @@
                   <ProgressBar Minimum="0" Maximum="100" IsVisible="{Binding IsProgressVisible}"
                                IsIndeterminate="{Binding IsProgressIndeterminate}"
                                Value="{Binding ProgressFraction, Converter={x:Static local:NullableProgressConverter.Instance}, Mode=OneWay}" />
+                  <TextBlock Text="{Binding ProgressText}" IsVisible="{Binding IsProgressVisible}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="11" />
                   <TextBlock Text="{Binding Message}" TextTrimming="CharacterEllipsis" IsVisible="{Binding !IsProgressVisible}"
                              ToolTip.Tip="{Binding Message}" />
                 </Panel>

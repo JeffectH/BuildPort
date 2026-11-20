@@ -11,6 +11,8 @@ namespace BuildPort.Gui.ViewModels;
 
 public sealed partial class SteamTabViewModel : PlatformTabViewModel
 {
+    private readonly List<ProfileData> _profiles;
+
     public SteamTabViewModel(
         SteamTabSettings settings,
         ToolsTabViewModel tools,
@@ -21,29 +23,165 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
         : base("Steam", ToolRegistry.SteamCmd, tools, dispatcher, dialogs, prompt, run)
     {
         IncludeInAll = settings.Enabled;
-        BuildFolder = settings.BuildFolder;
         RememberSecret = settings.RememberPassword;
-
-        _appId = settings.AppId;
-        _depotId = settings.DepotId;
         _username = settings.Username;
 
-        var branches = settings.Branches ?? [DefaultBranch];
-        var branch = settings.Branches is null && string.IsNullOrWhiteSpace(settings.Branch)
-            ? DefaultBranch
-            : settings.Branch.Trim();
-        BranchChoices = [UiText.NoBranchChoice, .. branches.Where(b => !string.IsNullOrWhiteSpace(b)).Distinct(StringComparer.OrdinalIgnoreCase)];
+        _profiles = settings.Profiles is { Count: > 0 } profiles
+            ? [.. profiles.Select(ProfileData.FromSettings)]
+            : [ProfileData.FromSettings(new SteamProfileSettings
+            {
+                Name = DefaultProfileName,
+                AppId = settings.AppId,
+                DepotId = settings.DepotId,
+                BuildFolder = settings.BuildFolder,
+                Branch = settings.Branch,
+                Branches = settings.Branches,
+            })];
+
+        ProfileNames = [.. _profiles.Select(p => p.Name)];
+        var selected = _profiles.FirstOrDefault(p => string.Equals(p.Name, settings.SelectedProfile, StringComparison.OrdinalIgnoreCase))
+            ?? _profiles[0];
+
+        _appId = selected.AppId;
+        _depotId = selected.DepotId;
+        BuildFolder = selected.BuildFolder;
+        BranchChoices = [];
+        LoadBranches(selected.Branch, selected.Branches);
+        _selectedProfileName = selected.Name;
+    }
+
+    public const string DefaultBranch = "default";
+
+    public const string DefaultProfileName = SteamTabSettings.DefaultProfileName;
+
+    /// <summary>One profile's saved fields, kept in sync with the bound fields while it is not selected.</summary>
+    private sealed class ProfileData
+    {
+        public required string Name { get; set; }
+
+        public string AppId { get; set; } = string.Empty;
+
+        public string DepotId { get; set; } = string.Empty;
+
+        public string BuildFolder { get; set; } = string.Empty;
+
+        public string Branch { get; set; } = DefaultBranch;
+
+        public List<string> Branches { get; set; } = [DefaultBranch];
+
+        public static ProfileData FromSettings(SteamProfileSettings settings)
+        {
+            var branches = settings.Branches ?? [DefaultBranch];
+            var branch = settings.Branches is null && string.IsNullOrWhiteSpace(settings.Branch)
+                ? DefaultBranch
+                : settings.Branch.Trim();
+            return new ProfileData
+            {
+                Name = settings.Name,
+                AppId = settings.AppId,
+                DepotId = settings.DepotId,
+                BuildFolder = settings.BuildFolder,
+                Branch = branch,
+                Branches = [.. branches.Where(b => !string.IsNullOrWhiteSpace(b)).Distinct(StringComparer.OrdinalIgnoreCase)],
+            };
+        }
+
+        public SteamProfileSettings ToSettings() => new()
+        {
+            Name = Name,
+            AppId = AppId,
+            DepotId = DepotId,
+            BuildFolder = BuildFolder,
+            Branch = Branch,
+            Branches = Branches,
+        };
+    }
+
+    public ObservableCollection<string> ProfileNames { get; }
+
+    [ObservableProperty]
+    private string _selectedProfileName;
+
+    [ObservableProperty]
+    private string _newProfileName = string.Empty;
+
+    partial void OnSelectedProfileNameChanging(string value)
+    {
+        // The bound fields still hold the profile we're leaving (SelectedProfileName hasn't changed yet).
+        FlushCurrentProfile(SelectedProfileName);
+    }
+
+    partial void OnSelectedProfileNameChanged(string value)
+    {
+        var profile = _profiles.First(p => p.Name == value);
+        AppId = profile.AppId;
+        DepotId = profile.DepotId;
+        BuildFolder = profile.BuildFolder;
+        LoadBranches(profile.Branch, profile.Branches);
+    }
+
+    private void FlushCurrentProfile(string name)
+    {
+        var profile = _profiles.FirstOrDefault(p => p.Name == name);
+        if (profile is null)
+        {
+            return;
+        }
+
+        profile.AppId = AppId;
+        profile.DepotId = DepotId;
+        profile.BuildFolder = BuildFolder;
+        profile.Branch = Branch;
+        profile.Branches = [.. BranchChoices.Skip(1)];
+    }
+
+    private void LoadBranches(string branch, IReadOnlyList<string> branches)
+    {
+        BranchChoices.Clear();
+        BranchChoices.Add(UiText.NoBranchChoice);
+        foreach (var b in branches)
+        {
+            BranchChoices.Add(b);
+        }
+
         if (branch.Length > 0 && !BranchChoices.Contains(branch, StringComparer.OrdinalIgnoreCase))
         {
             BranchChoices.Add(branch);
         }
 
-        _selectedChoice = branch.Length == 0
+        SelectedChoice = branch.Length == 0
             ? UiText.NoBranchChoice
             : BranchChoices.First(b => string.Equals(b, branch, StringComparison.OrdinalIgnoreCase));
     }
 
-    public const string DefaultBranch = "default";
+    private bool CanRemoveProfile() => _profiles.Count > 1;
+
+    [RelayCommand(CanExecute = nameof(CanRemoveProfile))]
+    private void RemoveProfile()
+    {
+        var removed = SelectedProfileName;
+        var index = ProfileNames.IndexOf(removed);
+        _profiles.RemoveAll(p => p.Name == removed);
+        ProfileNames.RemoveAt(index);
+        SelectedProfileName = ProfileNames[Math.Min(index, ProfileNames.Count - 1)];
+        RemoveProfileCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand]
+    private void AddProfile()
+    {
+        var name = NewProfileName.Trim();
+        if (name.Length == 0 || ProfileNames.Contains(name, StringComparer.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _profiles.Add(new ProfileData { Name = name });
+        ProfileNames.Add(name);
+        NewProfileName = string.Empty;
+        SelectedProfileName = name;
+        RemoveProfileCommand.NotifyCanExecuteChanged();
+    }
 
     [ObservableProperty]
     private string _appId;
@@ -158,15 +296,21 @@ public sealed partial class SteamTabViewModel : PlatformTabViewModel
     public override string DescribeUpload(string version)
         => $"Steam: App ID {AppId.Trim()} / Depot ID {DepotId.Trim()}, v{version.Trim()}, {UiText.BranchWord} {(Branch.Length == 0 ? UiText.NoBranchChoice : Branch)}, {BuildFolder.Trim()}";
 
-    public SteamTabSettings ToSettings() => new()
+    public SteamTabSettings ToSettings()
     {
-        Enabled = IncludeInAll,
-        BuildFolder = BuildFolder,
-        AppId = AppId,
-        DepotId = DepotId,
-        Branch = Branch,
-        Branches = BranchChoices.Skip(1).ToList(),
-        Username = Username,
-        RememberPassword = RememberSecret,
-    };
+        FlushCurrentProfile(SelectedProfileName);
+        return new()
+        {
+            Enabled = IncludeInAll,
+            BuildFolder = BuildFolder,
+            AppId = AppId,
+            DepotId = DepotId,
+            Branch = Branch,
+            Branches = BranchChoices.Skip(1).ToList(),
+            Username = Username,
+            RememberPassword = RememberSecret,
+            Profiles = [.. _profiles.Select(p => p.ToSettings())],
+            SelectedProfile = SelectedProfileName,
+        };
+    }
 }

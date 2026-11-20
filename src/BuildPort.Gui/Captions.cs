@@ -8,6 +8,7 @@ public static class Caps
     public static string Description => Up(UiText.DescriptionLabel);
     public static string SteamLogin => Up(UiText.SteamUsernameLabel);
     public static string SteamPassword => Up(UiText.SteamPasswordLabel);
+    public static string Profile => Up(UiText.SteamProfileLabel);
     public static string AppId => Up(UiText.SteamAppIdLabel);
     public static string DepotId => Up(UiText.SteamDepotIdLabel);
     public static string BuildFolder => Up(UiText.BuildFolderLabel);
