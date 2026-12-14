@@ -2,6 +2,16 @@
 
 All notable changes to BuildPort. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.2.2] - 2026-12-15
+
+### Changed
+
+- First tagged build under the MIT License. The source moved to MIT in 0.2.1.
+  Binaries released as 0.1.0 and 0.2.0 stay under the license that shipped inside those archives.
+- A release tag must be named `vMAJOR.MINOR.PATCH`. Publishing waits for approval in the `release` environment.
+- GitHub Actions are pinned to a commit. The Gitleaks download is checked against a SHA-256.
+- The secret scanner ignores the synthetic fixture values, not the whole test files.
+
 ## [0.2.1] - 2026-12-14
 
 ### Changed

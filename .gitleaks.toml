@@ -3,13 +3,16 @@ title = "BuildPort"
 [extend]
 useDefault = true
 
-# The default rules flag placeholder strings that unit tests write to a temp directory
-# (or embed as literals) to prove a leak is detected and that the value is not echoed back.
-# The allowlist is the whole test file on purpose: those files construct the fixtures inline.
-# A real credential does not belong in either file.
+# Regex-only on purpose. Gitleaks ORs the conditions inside one allowlist, so a
+# path entry would ignore every secret in that file. These fragments are enough
+# to recognize the synthetic fixtures. The Stripe fixture is matched by the
+# distinctive fake text only, with no provider prefix stored here.
 [[allowlists]]
-description = "Synthetic leak fixtures in unit tests"
-paths = [
-  '''tests/BuildPort.Core.Tests/Diagnostics/SecretLeakScannerTests\.cs''',
-  '''tests/BuildPort.Core.Tests/Targets/Vk/VkTargetTests\.cs''',
+description = "Synthetic leak-scanner and VK preflight fixtures"
+regexes = [
+  '''abcdef0123456789''',
+  '''notarealkeyvaluejustatest''',
+  '''ThisIsAFakeStripeSecretKeyForTesting''',
+  '''deadbeefdeadbeefdeadbeefdeadbeefdeadbeef''',
+  '''0f0f0f0f1e1e1e1e2d2d2d2d3c3c3c3c4b4b4b4b5a5a5a5a69696969787878aa''',
 ]

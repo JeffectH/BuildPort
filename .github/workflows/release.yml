@@ -10,8 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to (re)release, e.g. v1.4.0
+        description: Existing tag to (re)release, e.g. v0.2.2
         required: true
+        type: string
 
 permissions:
   contents: read
@@ -30,28 +31,32 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Validate tag name
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release ref must be a tag named vMAJOR.MINOR.PATCH."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
+          ref: refs/tags/${{ env.TAG }}
           persist-credentials: false
 
       - name: Check tag, version and changelog
         id: version
         shell: bash
-        env:
-          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
         run: |
-          if [ -z "$RELEASES_TOKEN" ]; then
-            echo "::error::The RELEASES_TOKEN secret is not set. See docs/releasing.md, One-time setup."
-            exit 1
-          fi
+          set -euo pipefail
           version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
           if [ "$TAG" != "v$version" ]; then
-            echo "::error::Tag $TAG does not match <Version>$version</Version> in Directory.Build.props."
+            echo "::error::Tag does not match <Version> in Directory.Build.props."
             exit 1
           fi
           if ! grep -qF "## [$version]" public/CHANGELOG.md; then
-            echo "::error::public/CHANGELOG.md has no '## [$version]' section."
+            echo "::error::public/CHANGELOG.md has no section for this version."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -63,12 +68,12 @@ jobs:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
+          ref: refs/tags/${{ env.TAG }}
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '8.0.x'
 
@@ -103,12 +108,12 @@ jobs:
             archive: buildport-cli-linux-x64.tar.gz
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
+          ref: refs/tags/${{ env.TAG }}
           persist-credentials: false
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '8.0.x'
 
@@ -138,7 +143,7 @@ jobs:
             *.tar.gz) chmod +x "${{ matrix.ship_as }}" && tar -czf "../${{ matrix.archive }}" * ;;
           esac
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.name }}
           path: ${{ matrix.archive }}
@@ -147,16 +152,30 @@ jobs:
   publish:
     needs: [verify, build]
     runs-on: ubuntu-latest
+    environment: release
     env:
       VERSION: ${{ needs.verify.outputs.version }}
       RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Validate tag name
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Release ref must be a tag named vMAJOR.MINOR.PATCH."
+            exit 1
+          fi
+          if [ -z "$RELEASES_TOKEN" ]; then
+            echo "::error::The RELEASES_TOKEN secret is not set. See docs/releasing.md, One-time setup."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
+          ref: refs/tags/${{ env.TAG }}
           persist-credentials: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true
@@ -164,11 +183,12 @@ jobs:
       - name: Checksums and release notes
         shell: bash
         run: |
+          set -euo pipefail
           (cd dist && sha256sum *.zip *.tar.gz > SHA256SUMS.txt && cat SHA256SUMS.txt)
           awk -v head="## [$VERSION]" 'index($0, head) == 1 { found = 1; next } found && /^## \[/ { exit } found' \
             public/CHANGELOG.md > notes.md
           if [ ! -s notes.md ]; then
-            echo "::error::The '## [$VERSION]' section of public/CHANGELOG.md is empty."
+            echo "::error::The changelog section for this version is empty."
             exit 1
           fi
 
@@ -176,21 +196,25 @@ jobs:
       - name: Sync public/ to the public repository
         shell: bash
         run: |
+          set -euo pipefail
           git clone "https://x-access-token:${RELEASES_TOKEN}@github.com/${PUBLIC_REPO}.git" showcase
           cd showcase
           git checkout -B main
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          cp -a ../public/. .
+          find ../public -mindepth 1 -maxdepth 1 ! -name .git -exec cp -a {} . \;
+          while IFS= read -r hit; do
+            rm -rf "$hit"
+          done < <(find . -mindepth 2 -name .git)
           git add -A
           if git diff --cached --quiet; then
             echo "Public repository already up to date."
             exit 0
           fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "docs: update for $TAG"
+            commit -m "docs: update for ${TAG}"
           git push origin main
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           repository: ${{ env.PUBLIC_REPO }}
           token: ${{ secrets.RELEASES_TOKEN }}

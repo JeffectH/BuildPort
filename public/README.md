@@ -150,6 +150,7 @@ Release notes for every version are in [CHANGELOG.md](CHANGELOG.md).
 The source is MIT-licensed and lives in **[JeffectH/BuildPort](https://github.com/JeffectH/BuildPort)**
 (CLI, desktop app and core). This repository only distributes built executables. It is regenerated from
 that repository's `public/` directory on each release, so edits made here directly are overwritten.
+The source of a given build is the git tag of the same name in that repository.
 How to build and contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License

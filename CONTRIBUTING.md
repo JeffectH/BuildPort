@@ -40,6 +40,6 @@ The maintainer reviews and merges into `main`. A merge to `main` does not publis
 
 ## CI
 
-`.github/workflows/ci.yml` builds and tests on `windows-latest` and `ubuntu-latest`, and runs Gitleaks over the git history. It has `contents: read` and does not receive repository secrets.
+`.github/workflows/ci.yml` builds and tests on `windows-latest` and `ubuntu-latest`, and runs Gitleaks over the git history. The Gitleaks archive is checked against a SHA-256 pinned in the workflow. Actions are pinned to a commit. The workflow has `contents: read` and does not receive repository secrets.
 
 `.github/workflows/release.yml` runs on version tags and on manual dispatch. It is the only workflow that uses the `RELEASES_TOKEN` secret. Do not switch it to `pull_request_target`, and do not pass that secret into the CI workflow. A pull request from a fork must not be able to read it.

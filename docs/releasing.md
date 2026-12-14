@@ -42,7 +42,7 @@ The [Release workflow](../.github/workflows/release.yml) then:
 The file names are fixed on purpose: the README links to `releases/latest/download/<file>`, which
 always points at the newest release.
 
-To re-run a release for an existing tag, use **Run workflow** on the Release workflow and enter the tag.
+To re-run a release for an existing tag, use **Run workflow** on the Release workflow from `main` and enter the tag. The tag must already exist and be named `vMAJOR.MINOR.PATCH`, the same string as `v` plus `<Version>`. Anything else is rejected before checkout.
 
 ## One-time setup
 
@@ -57,13 +57,20 @@ To re-run a release for an existing tag, use **Run workflow** on the Release wor
 
 ## Secrets in GitHub Actions
 
-`RELEASES_TOKEN` is read only by the Release workflow, which runs when a `v*` tag is pushed and when
-someone with write access starts it by hand. The CI workflow does not use it. Pull requests, including
-pull requests from forks, do not run this workflow and cannot read the secret.
+`RELEASES_TOKEN` is a fine-grained personal access token. Its repository access must be **only**
+`JeffectH/BuildPort-releases`, and its only repository permission must be **Contents: Read and write**.
+It does not need Administration, Workflows, or access to this source repository. Set an expiry.
+
+The token is read only by the `publish` job of the Release workflow. That job uses the `release`
+environment, so it waits for a required reviewer before the token is available. The CI workflow does
+not use the token. Pull requests, including pull requests from forks, do not run the Release workflow.
 
 Do not add `pull_request_target` to either workflow, and do not pass `RELEASES_TOKEN` into a job that
-checks out and runs pull-request code. The clone URL on the runner contains the token. GitHub Actions
-masks the secret in the log, the runner is ephemeral, and no pull-request job can reach this step.
+runs `dotnet test` on the tagged commit. The clone URL on the runner contains the token. GitHub Actions
+masks the secret in the log, and the runner is ephemeral.
+
+Actions are pinned to a commit SHA. Hosted runners must provide the Node 24 action runtime (runner
+2.327.1 or newer), which `windows-latest` and `ubuntu-latest` do. There are no self-hosted runners.
 
 ## Screenshots
 
