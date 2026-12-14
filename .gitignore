@@ -44,3 +44,16 @@ Thumbs.db
 # Local agent instructions, kept out of the repository.
 /CLAUDE.md
 /AGENTS.md
+
+# Private keys and certificates. Exact names and extensions only, so this
+# cannot hide src/BuildPort.Core/Secrets/ or a test fixture.
+*.pem
+*.pfx
+*.p12
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+id_ecdsa
+id_ecdsa.pub
+*.kdbx

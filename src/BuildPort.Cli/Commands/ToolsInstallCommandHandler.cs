@@ -5,10 +5,10 @@ namespace BuildPort.Cli.Commands;
 
 /// <summary>
 /// `tools install [&lt;tool-id&gt;]`: downloads one named vendor tool, or - with no argument - every
-/// tool that knows how to download itself on this OS. A tool with no automatic source for this OS
-/// (RTGames' buildtool, VK Play's bstool - see <see cref="ToolRegistry"/>) is skipped rather than
-/// attempted when no id was given, but still attempted (and reported with its manual-install hint)
-/// when named explicitly. Needs no manifest - the tool cache is shared across every release.
+/// tool this OS can both download and unpack. steamcmd on Linux and macOS is a .tar.gz, which is not
+/// unpacked automatically; bstool and buildtool publish Windows zips only. Those cases are skipped
+/// when no id was given, and reported with the manual-install hint when named. Needs no manifest -
+/// the tool cache is shared across every release.
 /// </summary>
 public sealed class ToolsInstallCommandHandler
 {

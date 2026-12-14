@@ -12,9 +12,9 @@
 [![Последний релиз](https://img.shields.io/github/v/release/JeffectH/BuildPort-releases?style=flat-square&color=ff5a1f&label=релиз)](https://github.com/JeffectH/BuildPort-releases/releases/latest)
 [![Загрузки](https://img.shields.io/github/downloads/JeffectH/BuildPort-releases/total?style=flat-square&color=ff5a1f&label=загрузки)](https://github.com/JeffectH/BuildPort-releases/releases)
 ![Платформы](https://img.shields.io/badge/платформы-Windows%20%7C%20Linux%20CLI-333?style=flat-square)
-![Лицензия](https://img.shields.io/badge/лицензия-бесплатно-333?style=flat-square)
+![Лицензия](https://img.shields.io/badge/лицензия-MIT-333?style=flat-square)
 
-[**Скачать**](#скачать) · [Возможности](#возможности) · [Быстрый старт](#быстрый-старт) · [Сообщить об ошибке](https://github.com/JeffectH/BuildPort-releases/issues/new/choose) · [English](README.md)
+[**Скачать**](#скачать) · [Возможности](#возможности) · [Быстрый старт](#быстрый-старт) · [Исходники](#исходный-код) · [Сообщить об ошибке](https://github.com/JeffectH/BuildPort-releases/issues/new/choose) · [English](README.md)
 
 <img src="images/steam-ru.png" width="820" alt="Приложение BuildPort, вкладка Steam">
 
@@ -30,7 +30,7 @@
 
 Каждая сборка — один самодостаточный исполняемый файл: без установщика и без отдельной установки .NET.
 Контрольные суммы — в `SHA256SUMS.txt` на странице каждого [релиза](https://github.com/JeffectH/BuildPort-releases/releases).
-Сборки для macOS появятся позже.
+Workflow релиза не собирает macOS.
 
 > [!NOTE]
 > Файлы пока не подписаны сертификатом, поэтому при первом запуске Windows SmartScreen может показать
@@ -146,8 +146,18 @@ buildport doctor                  # найти недостающие инстр
 Нашли ошибку или не хватает стора? [Создайте issue](https://github.com/JeffectH/BuildPort-releases/issues/new/choose).
 Изменения в каждой версии — в [CHANGELOG.md](CHANGELOG.md).
 
+## Исходный код
+
+Исходный код под лицензией MIT лежит в **[JeffectH/BuildPort](https://github.com/JeffectH/BuildPort)**
+(CLI, приложение и ядро). Этот репозиторий распространяет только собранные файлы. При каждом релизе
+он заново заполняется из каталога `public/` того репозитория, поэтому правки, сделанные прямо здесь,
+будут затёрты. Как собрать и как предложить изменение: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Лицензия
 
-BuildPort бесплатен, в том числе для коммерческих проектов. Это программа с закрытым исходным кодом,
-распространяется по [лицензии BuildPort](LICENSE.md). steamcmd, bstool и buildtool принадлежат своим
-разработчикам и распространяются на их условиях.
+Бинарники начиная с **0.2.1** распространяются по [лицензии MIT](LICENSE.md), в том числе для коммерческих проектов.
+Бинарники 0.1.0 и 0.2.0 остаются под [лицензией BuildPort](licenses/BuildPort-License-through-0.2.0.md),
+которая была вложена в те архивы.
+
+steamcmd, bstool и buildtool принадлежат своим издателям и распространяются на их условиях.
+Остальные библиотеки внутри исполняемых файлов перечислены в [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

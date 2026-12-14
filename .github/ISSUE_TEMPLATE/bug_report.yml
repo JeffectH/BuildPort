@@ -1,0 +1,62 @@
+name: Bug report
+description: Something in BuildPort does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. **Never paste tokens, passwords, Steam Guard codes, or a real keystore file.**
+        BuildPort redacts them from its own log, but text you paste is not redacted.
+  - type: input
+    id: version
+    attributes:
+      label: BuildPort version
+      description: The desktop app shows it in the top-right corner. The CLI prints it with `buildport --version`. For a source build, also name the commit.
+      placeholder: 0.2.1
+    validations:
+      required: true
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Where it happened
+      options:
+        - Desktop app
+        - CLI
+        - Building from source
+        - Tests or CI
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: Store / target
+      multiple: true
+      options:
+        - Steam
+        - VK Play
+        - RTGames
+        - SFTP
+        - Yandex.Disk
+        - Google Drive
+        - exec
+        - Not target-specific
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. A manifest is useful if you replace every secret with a keystore: or env: pointer.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The log from the app (Copy log) or the CLI output, with anything private removed.
+      render: text

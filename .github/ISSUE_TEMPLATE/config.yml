@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Download builds
+    url: https://github.com/JeffectH/BuildPort-releases/releases
+    about: Prebuilt desktop app and CLI. Checksums are on each release.

@@ -1,11 +1,13 @@
 # Releasing
 
-The source code lives in this private repository. Users download builds from the public
+Users download builds from the public
 **[JeffectH/BuildPort-releases](https://github.com/JeffectH/BuildPort-releases)** repository, which holds
-no code: only the README, screenshots, license, changelog, issue templates and the release binaries.
+no source: the README, screenshots, license, changelog, issue templates and the release binaries.
 
-Everything that appears in the public repository comes from [public/](../public/). Edit it here, never
-directly in the public repository — the next release overwrites it.
+Everything that appears there comes from [public/](../public/). Edit it here, never directly in
+BuildPort-releases — the next release deletes that repository's files and copies `public/` over them.
+Making this source repository public does not publish a build. A build is published only by the tag
+workflow below.
 
 ## Cutting a release
 
@@ -29,9 +31,9 @@ The [Release workflow](../.github/workflows/release.yml) then:
 
   | File | Contents |
   |---|---|
-  | `BuildPort-win-x64.zip` | `BuildPort.exe` (desktop app) + `LICENSE.md` |
-  | `buildport-cli-win-x64.zip` | `buildport.exe` + `LICENSE.md` |
-  | `buildport-cli-linux-x64.tar.gz` | `buildport` + `LICENSE.md` |
+  | `BuildPort-win-x64.zip` | `BuildPort.exe` (desktop app) + `LICENSE.md` + `THIRD-PARTY-NOTICES.md` |
+  | `buildport-cli-win-x64.zip` | `buildport.exe` + `LICENSE.md` + `THIRD-PARTY-NOTICES.md` |
+  | `buildport-cli-linux-x64.tar.gz` | `buildport` + `LICENSE.md` + `THIRD-PARTY-NOTICES.md` |
   | `SHA256SUMS.txt` | checksums of the three archives |
 
 - creates the release `vX.Y.Z` in the public repository with the changelog section as notes;
@@ -52,6 +54,16 @@ To re-run a release for an existing tag, use **Run workflow** on the Release wor
    **Contents: Read and write**. Pick an expiry and put a reminder to rotate it.
 3. In this repository: Settings → Secrets and variables → Actions → New repository secret,
    name `RELEASES_TOKEN`, value the token.
+
+## Secrets in GitHub Actions
+
+`RELEASES_TOKEN` is read only by the Release workflow, which runs when a `v*` tag is pushed and when
+someone with write access starts it by hand. The CI workflow does not use it. Pull requests, including
+pull requests from forks, do not run this workflow and cannot read the secret.
+
+Do not add `pull_request_target` to either workflow, and do not pass `RELEASES_TOKEN` into a job that
+checks out and runs pull-request code. The clone URL on the runner contains the token. GitHub Actions
+masks the secret in the log, the runner is ephemeral, and no pull-request job can reach this step.
 
 ## Screenshots
 

@@ -1,0 +1,15 @@
+title = "BuildPort"
+
+[extend]
+useDefault = true
+
+# The default rules flag placeholder strings that unit tests write to a temp directory
+# (or embed as literals) to prove a leak is detected and that the value is not echoed back.
+# The allowlist is the whole test file on purpose: those files construct the fixtures inline.
+# A real credential does not belong in either file.
+[[allowlists]]
+description = "Synthetic leak fixtures in unit tests"
+paths = [
+  '''tests/BuildPort.Core.Tests/Diagnostics/SecretLeakScannerTests\.cs''',
+  '''tests/BuildPort.Core.Tests/Targets/Vk/VkTargetTests\.cs''',
+]

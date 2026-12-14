@@ -15,7 +15,7 @@ Honest status. Everything listed as working is covered by tests and has been run
   `--retry-failed`, distinct exit codes.
 - Targets: `steam`, `vk`, `rtgames` (see below).
 - CLI: `publish`, `validate`, `login`, `secret`, `doctor`, `tools`.
-- Desktop app: release, secrets and diagnostics tabs over the same core.
+- Desktop app: Steam, VK Play and RTGames tabs, plus one-click vendor-tool install, over the same core.
 
 ## Not verified against live stores yet
 
@@ -31,8 +31,9 @@ Honest status. Everything listed as working is covered by tests and has been run
 - **`steamcmd` cannot be auto-installed on Linux or macOS.** Valve ships a `tar.gz` there, and the
   BCL has no tar reader that can be trusted with executable permissions and symlinks. Windows (zip)
   works; elsewhere, install it yourself and set `steamcmd_path` on the steam target.
-- **`buildtool` and `bstool` are never downloaded.** Neither has a public URL we can confirm - both
-  are distributed through partner accounts. BuildPort asks for a path instead of guessing a URL.
+- **`buildtool` and `bstool` are auto-installed on Windows only.** Both are zip downloads
+  (the RTGames CDN and VK Play's guptools archive). Neither has a Linux or macOS build.
+  Off Windows, set `buildtool_path` or `bstool_path`.
 - **`--dry-run` still packages zip artifacts.** Validation needs the file to exist. For a
   multi-gigabyte build this makes a dry run far slower than it should be.
 - **`GoogleDriveTarget`'s upload path is untested.** It constructs its `DriveService` inline rather

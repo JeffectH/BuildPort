@@ -1,1 +1,5 @@
 blank_issues_enabled: false
+contact_links:
+  - name: Source code
+    url: https://github.com/JeffectH/BuildPort
+    about: MIT-licensed source for the CLI, the desktop app and the core. Pull requests go there.

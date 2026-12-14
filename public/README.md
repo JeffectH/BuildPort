@@ -12,9 +12,9 @@ from one window or one command — with the version in exactly one place and no 
 [![Latest release](https://img.shields.io/github/v/release/JeffectH/BuildPort-releases?style=flat-square&color=ff5a1f)](https://github.com/JeffectH/BuildPort-releases/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/JeffectH/BuildPort-releases/total?style=flat-square&color=ff5a1f)](https://github.com/JeffectH/BuildPort-releases/releases)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20CLI-333?style=flat-square)
-![License](https://img.shields.io/badge/license-freeware-333?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-333?style=flat-square)
 
-[**Download**](#download) · [Features](#features) · [Quick start](#quick-start) · [Report a bug](https://github.com/JeffectH/BuildPort-releases/issues/new/choose) · [Русский](README.ru.md)
+[**Download**](#download) · [Features](#features) · [Quick start](#quick-start) · [Source](#source) · [Report a bug](https://github.com/JeffectH/BuildPort-releases/issues/new/choose) · [Русский](README.ru.md)
 
 <img src="images/steam.png" width="820" alt="BuildPort desktop app, Steam tab">
 
@@ -30,7 +30,7 @@ from one window or one command — with the version in exactly one place and no 
 
 Every build is a single self-contained executable: no installer, no .NET runtime to install.
 Checksums are in `SHA256SUMS.txt` on each [release page](https://github.com/JeffectH/BuildPort-releases/releases).
-macOS builds are coming.
+The release workflow does not build macOS.
 
 > [!NOTE]
 > The executables are not code-signed yet, so Windows SmartScreen may show *“Windows protected your PC”*
@@ -145,8 +145,18 @@ leaks of its own; `buildport doctor` shows where plaintext tokens sit on your di
 Found a bug or missing a store? [Open an issue](https://github.com/JeffectH/BuildPort-releases/issues/new/choose).
 Release notes for every version are in [CHANGELOG.md](CHANGELOG.md).
 
+## Source
+
+The source is MIT-licensed and lives in **[JeffectH/BuildPort](https://github.com/JeffectH/BuildPort)**
+(CLI, desktop app and core). This repository only distributes built executables. It is regenerated from
+that repository's `public/` directory on each release, so edits made here directly are overwritten.
+How to build and contribute: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
-BuildPort is free to use, including for commercial projects. It is closed-source software distributed under
-the [BuildPort License](LICENSE.md). steamcmd, bstool and buildtool belong to their vendors and are covered
-by their own terms.
+Binaries from **0.2.1** onward are [MIT](LICENSE.md), including commercial use.
+Binaries released as 0.1.0 and 0.2.0 stay under the
+[BuildPort License](licenses/BuildPort-License-through-0.2.0.md) that was packed in those archives.
+
+steamcmd, bstool and buildtool belong to their publishers and keep their own terms.
+Other libraries shipped inside the executables are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

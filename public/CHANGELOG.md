@@ -2,6 +2,13 @@
 
 All notable changes to BuildPort. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.2.1] - 2026-12-14
+
+### Changed
+
+- Source code, and binaries from this version on, are under the MIT License.
+  Binaries released as 0.1.0 and 0.2.0 stay under the license that shipped inside those archives.
+
 ## [0.2.0] - 2026-11-20
 
 ### Added

@@ -1,6 +1,6 @@
 name: Release
 
-# Builds from this private repository and publishes to the public JeffectH/BuildPort-releases:
+# Builds from this repository and publishes to the public JeffectH/BuildPort-releases:
 # the binaries go into a GitHub release there, and public/ replaces that repository's files.
 # Setup and the release checklist: docs/releasing.md.
 
@@ -33,6 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - name: Check tag, version and changelog
         id: version
@@ -65,6 +66,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -104,6 +106,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -128,7 +131,7 @@ jobs:
         run: |
           mkdir pkg
           cp "out/${{ matrix.exe }}" "pkg/${{ matrix.ship_as }}"
-          cp public/LICENSE.md pkg/
+          cp public/LICENSE.md public/THIRD-PARTY-NOTICES.md pkg/
           cd pkg
           case "${{ matrix.archive }}" in
             *.zip)    7z a -tzip "../${{ matrix.archive }}" . ;;
@@ -151,6 +154,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+          persist-credentials: false
 
       - uses: actions/download-artifact@v4
         with:

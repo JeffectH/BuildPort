@@ -7,6 +7,8 @@ body:
       value: |
         Thanks for the report. **Never paste tokens, passwords or Steam Guard codes** — BuildPort redacts
         them from its own log, but check what you paste anyway.
+
+        Source code and pull requests: https://github.com/JeffectH/BuildPort
   - type: input
     id: version
     attributes:
